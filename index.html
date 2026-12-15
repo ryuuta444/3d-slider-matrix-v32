@@ -27,13 +27,21 @@
             background-color: #ffffff !important; color: #0f172a !important;
             touch-action: manipulation !important; pointer-events: auto !important;
             -webkit-user-select: text !important; user-select: text !important; }
-        #qm-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.72);
-            z-index: 10001; align-items: flex-end; justify-content: center; }
-        #qm-backdrop.open { display: flex; }
-        #qm { background: #fff; color: #0f172a; width: 100%; max-width: 560px; max-height: 92dvh;
-            overflow-y: auto; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-            box-shadow: 0 -8px 30px rgba(0,0,0,.4); font-family: sans-serif; }
-        @media (min-width: 700px) { #qm-backdrop { align-items: center; padding: 16px; } #qm { border-radius: 16px; } }
+        :root { --qm-h: min(54dvh, 560px); }
+        @media (max-height: 500px) { :root { --qm-h: 64dvh; } }
+        #qm-backdrop { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: var(--qm-h);
+            background: transparent; z-index: 10001; pointer-events: none; }
+        #qm-backdrop.open { display: block; }
+        #qm { background: #fff; color: #0f172a; width: 100%; max-width: 720px; height: 100%; margin: 0 auto;
+            overflow-y: auto; border-radius: 16px 16px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+            box-shadow: 0 -8px 30px rgba(0,0,0,.35); font-family: sans-serif; pointer-events: auto;
+            box-sizing: border-box; -webkit-overflow-scrolling: touch; }
+        body.panel-open #rwd-app { bottom: var(--qm-h); }
+        @media (min-width: 900px) {
+            #qm-backdrop { left: auto; width: 430px; height: 100dvh; }
+            #qm { border-radius: 0; max-width: none; }
+            body.panel-open #rwd-app { bottom: 0; right: 430px; }
+        }
         #qm h3 { font-size: 17px; margin: 0 0 10px; color: #1e3a8a; }
         .qm-sec { margin-bottom: 16px; }
         .qm-title { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; }
@@ -4992,42 +5000,7 @@ RSW.xy=[sw0+2.4*rnow,qy-5.2];
 fopt=["Color=gray"];
 if(hdraw==1,fopt=["Color=gray","nodisp"]);
 
-if(!isreal(hPx),
-  hra=((HROT.x-hmid)*60+(30))*pi/180;
-  hPx=h0x+((HLX.x-hmid)*kxy)*cos(hra)-((HLY.x-hmid)*kxy)*sin(hra);
-  hPy=h0y+((HLX.x-hmid)*kxy)*sin(hra)+((HLY.x-hmid)*kxy)*cos(hra);
-);
-if(selHROT & !selHLX & !selHLY,
-  hra=((HROT.x-hmid)*60+(30))*pi/180;
-  ibdx=(hPx-h0x)*cos(hra)+(hPy-h0y)*sin(hra);
-  ibdy=-(hPx-h0x)*sin(hra)+(hPy-h0y)*cos(hra);
-  HLX.xy=[hmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-  HLY.xy=[hmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
-);
-if(!isreal(cPx),
-  cra=((CROT.x-cmid)*60+(-45))*pi/180;
-  cPx=c0x+((CLX.x-cmid)*kxy)*cos(cra)-((CLY.x-cmid)*kxy)*sin(cra);
-  cPy=c0y+((CLX.x-cmid)*kxy)*sin(cra)+((CLY.x-cmid)*kxy)*cos(cra);
-);
-if(selCROT & !selCLX & !selCLY,
-  cra=((CROT.x-cmid)*60+(-45))*pi/180;
-  ibdx=(cPx-c0x)*cos(cra)+(cPy-c0y)*sin(cra);
-  ibdy=-(cPx-c0x)*sin(cra)+(cPy-c0y)*cos(cra);
-  CLX.xy=[cmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-  CLY.xy=[cmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
-);
-if(!isreal(tPx),
-  tra=((TROT.x-tmid)*60+(45))*pi/180;
-  tPx=t0x+((TLX.x-tmid)*kxy)*cos(tra)-((TLY.x-tmid)*kxy)*sin(tra);
-  tPy=t0y+((TLX.x-tmid)*kxy)*sin(tra)+((TLY.x-tmid)*kxy)*cos(tra);
-);
-if(selTROT & !selTLX & !selTLY,
-  tra=((TROT.x-tmid)*60+(45))*pi/180;
-  ibdx=(tPx-t0x)*cos(tra)+(tPy-t0y)*sin(tra);
-  ibdy=-(tPx-t0x)*sin(tra)+(tPy-t0y)*cos(tra);
-  TLX.xy=[tmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-  TLY.xy=[tmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
-);
+// X/Y sliders are world translation and do not move when rotating.
 hdv=(HROT.x-hmid)*60+(30);
 if(selHROT % rhold>0,
   Subsedit(50,text(round(hdv)+0));
@@ -5039,19 +5012,14 @@ if(selHROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(50,text(ibw)));
     if(abs(ibw-hdv)>0.001,
       HROT.xy=[hmid+(ibw-(30))/60,sy];
-      hra=ibw*pi/180;
-      ibdx=(hPx-h0x)*cos(hra)+(hPy-h0y)*sin(hra);
-      ibdy=-(hPx-h0x)*sin(hra)+(hPy-h0y)*cos(hra);
-      HLX.xy=[hmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-      HLY.xy=[hmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 hra=((HROT.x-hmid)*60+(30))*pi/180;
 hcr=cos(hra);
 hsr=sin(hra);
-hwx=h0x+((HLX.x-hmid)*kxy)*hcr-((HLY.x-hmid)*kxy)*hsr;
-hwy=h0y+((HLX.x-hmid)*kxy)*hsr+((HLY.x-hmid)*kxy)*hcr;
+hwx=h0x+((HLX.x-hmid)*kxy);
+hwy=h0y+((HLY.x-hmid)*kxy);
 if(selHROT % selHLX % selHLY % rhold>0,
   Subsedit(51,text(round(hwx*10)/10+0));
   Subsedit(52,text(round(hwy*10)/10+0));
@@ -5060,15 +5028,15 @@ if(selHROT % selHLX % selHLY % rhold>0,
   iby=parse(Textedit(52,text(round(hwy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(hwx*10)/10)>0.0005 % abs(iby-round(hwy*10)/10)>0.0005,
-      ibdx=(ibx-h0x)*hcr+(iby-h0y)*hsr;
-      ibdy=-(ibx-h0x)*hsr+(iby-h0y)*hcr;
+      ibdx=ibx-h0x;
+      ibdy=iby-h0y;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       HLX.xy=[hmid+ibcx/kxy,sy-sdy];
       HLY.xy=[hmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(51,text(round((h0x+ibcx*hcr-ibcy*hsr)*10)/10+0));
-        Subsedit(52,text(round((h0y+ibcx*hsr+ibcy*hcr)*10)/10+0));
+        Subsedit(51,text(round((h0x+ibcx)*10)/10+0));
+        Subsedit(52,text(round((h0y+ibcy)*10)/10+0));
       );
     );
   );
@@ -5096,19 +5064,14 @@ if(selCROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(54,text(ibw)));
     if(abs(ibw-cdv)>0.001,
       CROT.xy=[cmid+(ibw-(-45))/60,sy];
-      cra=ibw*pi/180;
-      ibdx=(cPx-c0x)*cos(cra)+(cPy-c0y)*sin(cra);
-      ibdy=-(cPx-c0x)*sin(cra)+(cPy-c0y)*cos(cra);
-      CLX.xy=[cmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-      CLY.xy=[cmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 cra=((CROT.x-cmid)*60+(-45))*pi/180;
 ccr=cos(cra);
 csr=sin(cra);
-cwx=c0x+((CLX.x-cmid)*kxy)*ccr-((CLY.x-cmid)*kxy)*csr;
-cwy=c0y+((CLX.x-cmid)*kxy)*csr+((CLY.x-cmid)*kxy)*ccr;
+cwx=c0x+((CLX.x-cmid)*kxy);
+cwy=c0y+((CLY.x-cmid)*kxy);
 if(selCROT % selCLX % selCLY % rhold>0,
   Subsedit(55,text(round(cwx*10)/10+0));
   Subsedit(56,text(round(cwy*10)/10+0));
@@ -5117,15 +5080,15 @@ if(selCROT % selCLX % selCLY % rhold>0,
   iby=parse(Textedit(56,text(round(cwy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(cwx*10)/10)>0.0005 % abs(iby-round(cwy*10)/10)>0.0005,
-      ibdx=(ibx-c0x)*ccr+(iby-c0y)*csr;
-      ibdy=-(ibx-c0x)*csr+(iby-c0y)*ccr;
+      ibdx=ibx-c0x;
+      ibdy=iby-c0y;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       CLX.xy=[cmid+ibcx/kxy,sy-sdy];
       CLY.xy=[cmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(55,text(round((c0x+ibcx*ccr-ibcy*csr)*10)/10+0));
-        Subsedit(56,text(round((c0y+ibcx*csr+ibcy*ccr)*10)/10+0));
+        Subsedit(55,text(round((c0x+ibcx)*10)/10+0));
+        Subsedit(56,text(round((c0y+ibcy)*10)/10+0));
       );
     );
   );
@@ -5153,19 +5116,14 @@ if(selTROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(58,text(ibw)));
     if(abs(ibw-tdv)>0.001,
       TROT.xy=[tmid+(ibw-(45))/60,sy];
-      tra=ibw*pi/180;
-      ibdx=(tPx-t0x)*cos(tra)+(tPy-t0y)*sin(tra);
-      ibdy=-(tPx-t0x)*sin(tra)+(tPy-t0y)*cos(tra);
-      TLX.xy=[tmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
-      TLY.xy=[tmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 tra=((TROT.x-tmid)*60+(45))*pi/180;
 tcr=cos(tra);
 tsr=sin(tra);
-twx=t0x+((TLX.x-tmid)*kxy)*tcr-((TLY.x-tmid)*kxy)*tsr;
-twy=t0y+((TLX.x-tmid)*kxy)*tsr+((TLY.x-tmid)*kxy)*tcr;
+twx=t0x+((TLX.x-tmid)*kxy);
+twy=t0y+((TLY.x-tmid)*kxy);
 if(selTROT % selTLX % selTLY % rhold>0,
   Subsedit(59,text(round(twx*10)/10+0));
   Subsedit(60,text(round(twy*10)/10+0));
@@ -5174,15 +5132,15 @@ if(selTROT % selTLX % selTLY % rhold>0,
   iby=parse(Textedit(60,text(round(twy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(twx*10)/10)>0.0005 % abs(iby-round(twy*10)/10)>0.0005,
-      ibdx=(ibx-t0x)*tcr+(iby-t0y)*tsr;
-      ibdy=-(ibx-t0x)*tsr+(iby-t0y)*tcr;
+      ibdx=ibx-t0x;
+      ibdy=iby-t0y;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       TLX.xy=[tmid+ibcx/kxy,sy-sdy];
       TLY.xy=[tmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(59,text(round((t0x+ibcx*tcr-ibcy*tsr)*10)/10+0));
-        Subsedit(60,text(round((t0y+ibcx*tsr+ibcy*tcr)*10)/10+0));
+        Subsedit(59,text(round((t0x+ibcx)*10)/10+0));
+        Subsedit(60,text(round((t0y+ibcy)*10)/10+0));
       );
     );
   );
@@ -5273,18 +5231,18 @@ ts=sin(tr);
 
 hdx=(HLX.x-hmid)*kxy;
 hdy=(HLY.x-hmid)*kxy;
-hlx=hdx*hc-hdy*hs;
-hly=hdx*hs+hdy*hc;
+hlx=hdx;
+hly=hdy;
 hlz=(HLZ.x-hmid)*2;
 cdx=(CLX.x-cmid)*kxy;
 cdy=(CLY.x-cmid)*kxy;
-clx=cdx*cc-cdy*cs;
-cly=cdx*cs+cdy*cc;
+clx=cdx;
+cly=cdy;
 clz=(CLZ.x-cmid)*2;
 tdx=(TLX.x-tmid)*kxy;
 tdy=(TLY.x-tmid)*kxy;
-tlx=tdx*tc-tdy*ts;
-tly=tdx*ts+tdy*tc;
+tlx=tdx;
+tly=tdy;
 tlz=(TLZ.x-tmid)*2;
 
 HLocalX(x,y,z):=h11*((x-hpvx)*hscl)+h12*((y-hpvy)*hscl)+h13*(z-hlz);
@@ -5325,9 +5283,9 @@ tcx=TMX(tpvx,tpvy,tlz);
 tcy=TMY(tpvx,tpvy,tlz);
 tcz=TMZ(tpvx,tpvy,tlz);
 
-if(!(selHROT & !selHLX & !selHLY),hPx=hcx;hPy=hcy);
-if(!(selCROT & !selCLX & !selCLY),cPx=ccx;cPy=ccy);
-if(!(selTROT & !selTLX & !selTLY),tPx=tcx;tPy=tcy);
+hPx=hcx;hPy=hcy;
+cPx=ccx;cPy=ccy;
+tPx=tcx;tPy=tcy;
 
 drawtext([pnx,pny-4],"家 ワールドXYZ（行列適用後） = ("+Sprintf(hcx,1)+", "+Sprintf(hcy,1)+", "+Sprintf(hcz,1)+")",align->"left");
 drawtext([pnx,pny-5.3],"車 ワールドXYZ（行列適用後） = ("+Sprintf(ccx,1)+", "+Sprintf(ccy,1)+", "+Sprintf(ccz,1)+")",align->"left");
@@ -6114,7 +6072,7 @@ var cdy = CindyJS({
     <button type="button" id="rwd-in" aria-label="拡大">＋</button>
     <button type="button" id="rwd-pan" aria-pressed="false" title="ONにすると指/マウスのドラッグで表示位置を移動できます（教材の操作は一時停止）">移動 OFF</button>
   </div>
-  <div id="rwd-hint">スマホでは「3D図」「スライダー」「行列M」で大きく表示できます。数値は「数値入力」から大きな欄で入力できます。2本指で拡大・縮小もできます。</div>
+  <div id="rwd-hint">スマホでは「3D図」「スライダー」「行列M」で大きく表示できます。「数値入力」では下半分に大きな入力欄が出て、上で図形の変化を見ながら入力できます。2本指で拡大・縮小もできます。</div>
   <div id="rwd-viewport"><div id="rwd-sizer"><div id="rwd-stage"><div id="CSCanvas"></div></div></div></div>
 </div>
 <div id="qm-backdrop" role="dialog" aria-modal="true" aria-label="数値・行列入力">
@@ -6125,7 +6083,12 @@ var cdy = CindyJS({
       <div class="qm-grid4" id="qm-matrix"></div>
       <div class="qm-actions">
         <button type="button" class="qm-btn qm-secondary" id="qm-identity">単位行列にする</button>
-        <button type="button" class="qm-btn qm-primary" id="qm-apply-all">反映して3つ全部に適用</button>
+      </div>
+      <div class="qm-actions">
+        <button type="button" class="qm-btn qm-primary" data-apply="h">家に適用</button>
+        <button type="button" class="qm-btn qm-primary" data-apply="c">車に適用</button>
+        <button type="button" class="qm-btn qm-primary" data-apply="t">木に適用</button>
+        <button type="button" class="qm-btn qm-primary" data-apply="all">3つ全部に適用</button>
       </div>
     </div>
     <div class="qm-sec">
@@ -6141,9 +6104,8 @@ var cdy = CindyJS({
     </div>
     <div class="qm-actions">
       <button type="button" class="qm-btn qm-secondary" id="qm-close">閉じる</button>
-      <button type="button" class="qm-btn qm-primary" id="qm-reflect">数値のみ反映</button>
     </div>
-    <div class="qm-note">1/2 や sqrt(2) のような式も入力できます。</div>
+    <div class="qm-note">数値は入力した時点で図形に反映されます（行列は「適用」ボタンで反映）。1/2 や sqrt(2) のような式も入力できます。</div>
   </div>
 </div>
 
@@ -6175,7 +6137,7 @@ var cdy = CindyJS({
 
       function setSep() {
         var pxPerUnit = 1440 / 94.1562 * scale;
-        var v = coarse ? Math.min(0.85, Math.max(0.3, 18 / pxPerUnit)) : 0.3;
+        var v = coarse ? Math.min(0.65, Math.max(0.3, 14 / pxPerUnit)) : 0.3;
         v = Math.round(v * 100) / 100;
         if (v === lastSep || !sepOk) return;
         try { cdy.evokeCS('StrictSep=' + v + ';'); lastSep = v; } catch (e) {}
@@ -6323,6 +6285,10 @@ var cdy = CindyJS({
         inp.setAttribute('autocorrect', 'off');
         inp.setAttribute('autocapitalize', 'off');
         inp.setAttribute('aria-label', 'Text' + id);
+        inp.addEventListener('input', function () {
+          setText('Text' + id, inp.value);
+          try { cdy.evokeCS('repaint();'); } catch (e) {}
+        });
         return inp;
       }
       function getNum(expr, fallback) {
@@ -6377,7 +6343,11 @@ var cdy = CindyJS({
             var v = parseFloat(num.value);
             if (isFinite(v)) range.value = Math.min(Math.max(v, range.min), range.max);
             range.setAttribute('aria-label', r.label + 'スライダー');
-            range.addEventListener('input', function () { num.value = range.value; });
+            range.addEventListener('input', function () {
+              num.value = range.value;
+              setText('Text' + id, range.value);
+              try { cdy.evokeCS('repaint();'); } catch (e) {}
+            });
             num.addEventListener('input', function () {
               var nv = parseFloat(num.value);
               if (isFinite(nv)) range.value = Math.min(Math.max(nv, range.min), range.max);
@@ -6387,43 +6357,53 @@ var cdy = CindyJS({
           });
         });
         initViewpoint();
+        document.body.classList.add('panel-open');
         backdrop.classList.add('open');
+        setFocus('3d');
       }
-      function closePanel() { backdrop.classList.remove('open'); }
-      function reflect(applyAll) {
-        for (var id = 50; id <= 73; id++) {
+      function closePanel() {
+        backdrop.classList.remove('open');
+        document.body.classList.remove('panel-open');
+        layout(manualZoom);
+      }
+      function applyMatrix(target) {
+        for (var id = 62; id <= 73; id++) {
           var el = document.getElementById('qm-t-' + id);
           if (el) setText('Text' + id, el.value);
         }
-        if (applyAll) {
-          try {
-            cdy.evokeCS(
-              'a11=parse(Textedit(62,"1")); a12=parse(Textedit(63,"0")); a13=parse(Textedit(64,"0")); a14=parse(Textedit(65,"0"));' +
-              'a21=parse(Textedit(66,"0")); a22=parse(Textedit(67,"1")); a23=parse(Textedit(68,"0")); a24=parse(Textedit(69,"0"));' +
-              'a31=parse(Textedit(70,"0")); a32=parse(Textedit(71,"0")); a33=parse(Textedit(72,"1")); a34=parse(Textedit(73,"0"));' +
-              'mdet=a11*(a22*a33-a23*a32)-a12*(a21*a33-a23*a31)+a13*(a21*a32-a22*a31);' +
-              'if(isreal(mdet) & abs(mdet)>=0.000001,' +
-              '  h11=a11;h12=a12;h13=a13;h14=a14;h21=a21;h22=a22;h23=a23;h24=a24;h31=a31;h32=a32;h33=a33;h34=a34;' +
-              '  c11=a11;c12=a12;c13=a13;c14=a14;c21=a21;c22=a22;c23=a23;c24=a24;c31=a31;c32=a32;c33=a33;c34=a34;' +
-              '  t11=a11;t12=a12;t13=a13;t14=a14;t21=a21;t22=a22;t23=a23;t24=a24;t31=a31;t32=a32;t33=a33;t34=a34;' +
-              '  mmsg="家・車・木に行列を適用しました（行列式 "+Sprintf(mdet,3)+"）"; mmsgok=1;' +
-              ', mmsg="行列式が0または不正な値です"; mmsgok=0;);'
-            );
-          } catch (e) {}
-        }
-        try { cdy.evokeCS('repaint();'); } catch (e) {}
-        closePanel();
+        var assign = '';
+        if (target === 'h' || target === 'all') assign += 'h11=a11;h12=a12;h13=a13;h14=a14;h21=a21;h22=a22;h23=a23;h24=a24;h31=a31;h32=a32;h33=a33;h34=a34;';
+        if (target === 'c' || target === 'all') assign += 'c11=a11;c12=a12;c13=a13;c14=a14;c21=a21;c22=a22;c23=a23;c24=a24;c31=a31;c32=a32;c33=a33;c34=a34;';
+        if (target === 't' || target === 'all') assign += 't11=a11;t12=a12;t13=a13;t14=a14;t21=a21;t22=a22;t23=a23;t24=a24;t31=a31;t32=a32;t33=a33;t34=a34;';
+        var label = target === 'h' ? '家' : target === 'c' ? '車' : target === 't' ? '木' : '家・車・木';
+        try {
+          cdy.evokeCS(
+            'a11=parse(Textedit(62,"1")); a12=parse(Textedit(63,"0")); a13=parse(Textedit(64,"0")); a14=parse(Textedit(65,"0"));' +
+            'a21=parse(Textedit(66,"0")); a22=parse(Textedit(67,"1")); a23=parse(Textedit(68,"0")); a24=parse(Textedit(69,"0"));' +
+            'a31=parse(Textedit(70,"0")); a32=parse(Textedit(71,"0")); a33=parse(Textedit(72,"1")); a34=parse(Textedit(73,"0"));' +
+            'mdet=a11*(a22*a33-a23*a32)-a12*(a21*a33-a23*a31)+a13*(a21*a32-a22*a31);' +
+            'if(isreal(mdet) & abs(mdet)>=0.000001,' + assign +
+            '  mmsg="' + label + 'に行列を適用しました（行列式 "+Sprintf(mdet,3)+"）"; mmsgok=1;' +
+            ', mmsg="行列式が0または不正な値です"; mmsgok=0;);' +
+            'repaint();'
+          );
+        } catch (e) {}
       }
       document.getElementById('rwd-numeric').addEventListener('click', openPanel);
       document.getElementById('qm-close').addEventListener('click', closePanel);
-      document.getElementById('qm-reflect').addEventListener('click', function () { reflect(false); });
-      document.getElementById('qm-apply-all').addEventListener('click', function () { reflect(true); });
+      var abtns = document.querySelectorAll('#qm [data-apply]');
+      for (var ai = 0; ai < abtns.length; ai++) {
+        abtns[ai].addEventListener('click', (function (b) {
+          return function () { applyMatrix(b.getAttribute('data-apply')); };
+        })(abtns[ai]));
+      }
       document.getElementById('qm-identity').addEventListener('click', function () {
         var d = ['1','0','0','0','0','1','0','0','0','0','1','0'];
         for (var i = 0; i < 12; i++) {
           var el = document.getElementById('qm-t-' + (62 + i));
-          if (el) el.value = d[i];
+          if (el) { el.value = d[i]; setText('Text' + (62 + i), d[i]); }
         }
+        try { cdy.evokeCS('repaint();'); } catch (e) {}
       });
       backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closePanel(); });
       document.addEventListener('keydown', function (e) {
