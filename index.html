@@ -4973,24 +4973,31 @@ if(rnow==1 & rprev==1 & !selRSW,rnow=0);
 if(!isreal(rhold),rhold=0);
 if(rnow==1 & rprev==0,
   rhold=2;
+  // Restore the arrangement shown when the page first opens:
+  // house (rot 30, X -4, Y 5, Z 0), car (rot -45, X -4, Y -4.5, Z 0),
+  // tree (rot 45, X 4, Y 5, Z 0). Slider mid positions give the default
+  // rotations; X/Y offsets are value/kxy and Z offset is value/2.
   HROT.xy=[hmid,sy];
-  HLX.xy=[hmid,sy-sdy];
-  HLY.xy=[hmid,sy-2*sdy];
+  HLX.xy=[hmid+(-4)/kxy,sy-sdy];
+  HLY.xy=[hmid+5/kxy,sy-2*sdy];
   HLZ.xy=[hmid,sy-3*sdy];
   CROT.xy=[cmid,sy];
-  CLX.xy=[cmid,sy-sdy];
-  CLY.xy=[cmid,sy-2*sdy];
+  CLX.xy=[cmid+(-4)/kxy,sy-sdy];
+  CLY.xy=[cmid+(-4.5)/kxy,sy-2*sdy];
   CLZ.xy=[cmid,sy-3*sdy];
   TROT.xy=[tmid,sy];
-  TLX.xy=[tmid,sy-sdy];
-  TLY.xy=[tmid,sy-2*sdy];
+  TLX.xy=[tmid+4/kxy,sy-sdy];
+  TLY.xy=[tmid+5/kxy,sy-2*sdy];
   TLZ.xy=[tmid,sy-3*sdy];
-  hPx=h0x;
-  hPy=h0y;
-  cPx=c0x;
-  cPy=c0y;
-  tPx=t0x;
-  tPy=t0y;
+  Subsedit(50,"30"); Subsedit(51,"-4"); Subsedit(52,"5"); Subsedit(53,"0");
+  Subsedit(54,"-45"); Subsedit(55,"-4"); Subsedit(56,"-4.5"); Subsedit(57,"0");
+  Subsedit(58,"45"); Subsedit(59,"4"); Subsedit(60,"5"); Subsedit(61,"0");
+  hPx=h0x-4;
+  hPy=h0y+5;
+  cPx=c0x-4;
+  cPy=c0y-4.5;
+  tPx=t0x+4;
+  tPy=t0y+5;
   h11=1;h12=0;h13=0;h14=0; h21=0;h22=1;h23=0;h24=0; h31=0;h32=0;h33=1;h34=0;
   c11=1;c12=0;c13=0;c14=0; c21=0;c22=1;c23=0;c24=0; c31=0;c32=0;c33=1;c34=0;
   t11=1;t12=0;t13=0;t14=0; t21=0;t22=1;t23=0;t24=0; t31=0;t32=0;t33=1;t34=0;
