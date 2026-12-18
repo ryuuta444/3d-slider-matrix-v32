@@ -20,7 +20,6 @@
             position: fixed;
             width: 100%;
         }
-    
         /* ===== レスポンシブ対応（PDF方式） ===== */
         body { background:#f7f7f7; font-family:sans-serif; }
         #stage { margin:0 auto; position:relative; overflow:hidden; }
@@ -5313,10 +5312,6 @@ tmon=abs(t11-1)+abs(t12)+abs(t13)+abs(t14)+abs(t21)+abs(t22-1)+abs(t23)+abs(t24)
 hmst=""; if(hmon,hmst="  ［行列 適用中］");
 cmst=""; if(cmon,cmst="  ［行列 適用中］");
 tmst=""; if(tmon,tmst="  ［行列 適用中］");
-drawtext([pnx,pny-7.9],"※ スライダーと入力窓の X・Y・Z は、行列をかける前の位置",size->10,color->[0.45,0.45,0.5],align->"left");
-drawtext([pnx,pny-4],"家 ワールドXYZ（行列適用後） = ("+Sprintf(hcx,1)+", "+Sprintf(hcy,1)+", "+Sprintf(hcz,1)+")"+hmst,align->"left");
-drawtext([pnx,pny-5.3],"車 ワールドXYZ（行列適用後） = ("+Sprintf(ccx,1)+", "+Sprintf(ccy,1)+", "+Sprintf(ccz,1)+")"+cmst,align->"left");
-drawtext([pnx,pny-6.6],"木 ワールドXYZ（行列適用後） = ("+Sprintf(tcx,1)+", "+Sprintf(tcy,1)+", "+Sprintf(tcz,1)+")"+tmst,align->"left");
 
 
 Spaceline("FLOOR0",[[-18,-15,0],[18,-15,0],[18,18,0],[-18,18,0],[-18,-15,0]],fopt);
@@ -5712,9 +5707,6 @@ Spaceline("TAXY",[tov,tov+2.5*tvy,tov+2.0*tvy+0.2*tvz,tov+2.5*tvy,tov+2.0*tvy-0.
 Spaceline("TAXZ",[tov,tov+2.5*tvz,tov+2.0*tvz+0.2*tvx,tov+2.5*tvz,tov+2.0*tvz-0.2*tvx,tov+2.5*tvz,tov+2.0*tvz+0.2*tvy,tov+2.5*tvz,tov+2.0*tvz-0.2*tvy],["Color=orange"]);
 
 );
-drawtext([pnx,pny],"ワールド座標系：床の中央が原点。黒い矢印が x,y,z 軸",align->"left");
-drawtext([pnx,pny-1.3],"モデリング座標系：各物体の座標軸",align->"left");
-drawtext([pnx,pny-2.6],"（マゼンタ=x軸、青=y軸、オレンジ=z軸）",align->"left");
 
 if(hdraw==1,
   Pointdata3d("HV1",HM(0,0,0*hscl+hlz),["nodisp"]);
