@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
-    <title>3Dスライダー・行列教材 v47｜家・車・木の変換を操作</title>
+    <title>3D変換の学習教材｜家・車・木と変換行列</title>
     <style type="text/css">
         * {
             margin: 0px;
@@ -29,7 +29,7 @@
             /* スマホ: 3D表示だけを切り取って大きく見せ、操作パネルはタブ切り替えでコンパクトに。
                全体（3D表示＋パネル）は縦方向中央に置き、下に大きな余白が残らないようにする。
                margin:auto 方式なので、内容が画面高を超えたときは上部が切れず通常スクロールになる */
-            body { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+            /* 縦中央配置は .simulator-body 側で行う */
             #stage { margin:auto auto 0; flex:none; }
             .mobile-panel { display:block; width:100%; max-width:720px; margin:0 auto auto; padding:8px 10px 16px; box-sizing:border-box; flex:none; }
             .tab-bar { display:flex; gap:6px; margin-bottom:8px; }
@@ -63,6 +63,46 @@
             .obj-row label { width:2.6em; }
             .obj-row input[type=range] { flex:1; height:32px; min-width:0; }
             .obj-row input[type=number] { width:4.6em; height:36px; box-sizing:border-box; font-size:16px; padding:4px; text-align:center; border:1px solid #999; border-radius:6px; }
+        }
+
+        /* ===== 教材ページ（参考サイト風レイアウト） ===== */
+        body { background:#eef2f7; color:#222; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif; line-height:1.7; }
+        .page-head { background:#1f4e79; color:#fff; padding:22px 16px 18px; text-align:center; }
+        .page-head h1 { font-size:30px; margin:0 0 4px; letter-spacing:.04em; }
+        .page-head p { margin:0; font-size:14px; color:#d7e6f5; }
+        .simulator { background:#fff; }
+        .simulator h2 { max-width:1100px; margin:0 auto; padding:18px 16px 4px; font-size:22px; color:#1f4e79; border-bottom:3px solid #bcd3ea; }
+        .sim-note { max-width:1100px; margin:0 auto; padding:8px 16px 4px; font-size:14px; color:#444; }
+        .lesson { max-width:900px; margin:0 auto; padding:10px 16px 48px; }
+        .lesson section { background:#fff; border:1px solid #d5e0ec; border-radius:10px; padding:20px 22px; margin:18px 0; }
+        .lesson h2 { font-size:22px; color:#1f4e79; border-bottom:3px solid #bcd3ea; padding-bottom:6px; margin:0 0 12px; }
+        .lesson h3 { font-size:17px; color:#1f4e79; margin:18px 0 6px; }
+        .lesson p { margin:8px 0; font-size:15px; }
+        .lesson ul, .lesson ol { margin:8px 0 8px 1.4em; font-size:15px; }
+        .lesson .formula { text-align:center; font-family:"Times New Roman",serif; font-size:18px; margin:14px 0; }
+        .matrix { display:inline-table; border-collapse:collapse; margin:0 6px; vertical-align:middle;
+                  border-left:2px solid #333; border-right:2px solid #333; }
+        .matrix td { padding:2px 10px; text-align:center; font-family:"Times New Roman",serif; font-size:17px; }
+        .matrix-examples { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin:14px 0; }
+        .matrix-examples figure { text-align:center; margin:0; }
+        .matrix-examples figcaption { font-size:13px; color:#555; margin-top:4px; }
+        .lesson .point { background:#eaf2fb; border-left:5px solid #2e75b6; border-radius:6px; padding:10px 14px; margin:14px 0; font-size:14px; }
+        .lesson code { background:#f0f0f0; border-radius:4px; padding:1px 5px; font-size:14px; }
+        .flow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:16px 0; font-size:14px; }
+        .flow .box { background:#eaf2fb; border:1px solid #2e75b6; color:#1f4e79; border-radius:8px; padding:8px 12px; font-weight:bold; text-align:center; }
+        .flow .arrow { color:#2e75b6; font-weight:bold; }
+        .page-foot { text-align:center; color:#667; font-size:13px; padding:0 16px 32px; }
+        @media (max-width:1100px) {
+            .page-head { padding:14px 12px 10px; }
+            .page-head h1 { font-size:22px; }
+            .page-head p { font-size:12px; }
+            .simulator h2 { font-size:18px; padding:12px 12px 2px; }
+            .sim-note { font-size:12px; padding:6px 12px 0; }
+            /* シミュレーター部分は画面高に収め、3D表示＋パネルを縦中央に置く（解説は下にスクロール） */
+            .simulator-body { display:flex; flex-direction:column; min-height:calc(100dvh - 150px); }
+            .lesson { padding:4px 10px 36px; }
+            .lesson section { padding:16px 14px; }
+            .lesson h2 { font-size:19px; }
         }
     </style>
     <link rel="stylesheet" href="https://cindyjs.org/dist/v0.8.8/CindyJS.css">
@@ -6064,6 +6104,14 @@ var cdy = CindyJS({
     </script>
 </head>
 <body>
+    <header class="page-head">
+      <h1>3D変換の学習教材</h1>
+      <p>家・車・木を動かしながら、変換行列と座標系のしくみを学ぼう</p>
+    </header>
+    <div class="simulator">
+      <h2>3D変換シミュレーター</h2>
+      <p class="sim-note">画面幅に合わせて自動縮小表示しています。スマホでは下のタブ（行列／視点／家・車・木／座標系）から操作できます。解説はシミュレーターの下にあります。</p>
+      <div class="simulator-body">
     <div id="stage">
       <div id="canvasRoot">
         <div id="CSCanvas"></div>
@@ -6142,6 +6190,100 @@ var cdy = CindyJS({
       <p class="note">上：投影座標系（真上から見た平面）。下：ビューポート変換（点線の枠の中だけを映す）。家・車・木や視点を変えると、こちらの図も連動します。</p>
       </div>
     </section>
+      </div>
+    </div>
+    <main class="lesson">
+      <section>
+        <h2>1. この教材について</h2>
+        <p>3Dグラフィックスでは、物体の位置や向きを<strong>座標</strong>で表し、拡大縮小・回転・平行移動といった変化を<strong>行列</strong>で表します。この教材では、家・車・木の3つの物体を実際に動かしながら、3次元の座標変換がどのように行われているかを目で見て確かめることができます。</p>
+        <p>物体はまず、回転と X・Y・Z の移動で3次元空間（ワールド座標系）に配置されます。そこへ変換行列 M をかけると、物体全体が一括して変形・移動します。さらに、視点（カメラ）の向きを変えることで、同じ配置でも見え方が変わることが分かります。</p>
+        <p>「座標系」タブでは、3次元の物体が画面上の2次元の絵になるまでの途中経過として、<strong>投影座標系</strong>（真上から見た平面）と<strong>ビューポート変換</strong>の図も確認できます。</p>
+        <div class="point">ポイント：物体を動かす操作（配置）と、行列による変換は別のものです。配置を決めたあとに変換行列 M をかけると、その配置全体が変換されます。</div>
+      </section>
+      <section>
+        <h2>2. 使い方の説明</h2>
+        <p>シミュレーターでは、数値やスライダーを変更すると、その場で図形に反映されます。スマホでは「行列／視点／家・車・木／座標系」のタブを切り替えて操作してください。</p>
+        <h3>① 行列タブ：変換行列 M を入力して適用する</h3>
+        <p>4×4 の行列の上3段（12個の欄）に数値を入力し、「家に適用」「車に適用」「木に適用」「3つ全部に適用」のいずれかを押すと、その物体に変換がかかります。最下段は [0, 0, 0, 1] に固定されています。</p>
+        <ul>
+          <li><code>1/2</code> のような分数や、<code>sqrt(2)</code> のような式も入力できます。</li>
+          <li>「単位行列にする」を押すと、入力欄が単位行列（何も変えない行列）に戻ります。</li>
+          <li>行列式が 0 になる行列は、物体が平面や線につぶれてしまうため適用できません。</li>
+        </ul>
+        <h3>② 視点タブ：TH と FI で見る向きを変える</h3>
+        <p>TH は見下ろす角度、FI は回り込む角度です。スライダーを動かすと、物体の配置はそのままで、カメラの位置だけが変わります。</p>
+        <h3>③ 家・車・木タブ：物体の配置を変える</h3>
+        <p>物体を選んで、回転・X・Y・Z をスライダーか数値で調整します。回転は物体その場での向きの変化、X・Y・Z はワールド座標での平行移動です。回転させても X・Y・Z の値は変わりません。</p>
+        <h3>④ 座標系タブ：投影とビューポート変換を見る</h3>
+        <p>上の図は投影座標系（真上から見た平面）、下の図はビューポート変換（点線の枠の中だけを画面に映す処理）です。物体や視点を変えると、こちらの図も連動して変化します。</p>
+        <h3>⑤ リセットボタン</h3>
+        <p>「視点をもどす」でカメラの向きが、「配置をもどす」で物体の配置と変換行列が、開いたときの初期状態に戻ります。</p>
+      </section>
+      <section>
+        <h2>3. 変換行列について</h2>
+        <p>3次元の点 (x, y, z) は、4つ目の成分 1 を付けた<strong>同次座標</strong> (x, y, z, 1) で表します。こうすると、拡大縮小・回転だけでなく平行移動まで、すべて「4×4 行列をかける」という同じ形で表せます。</p>
+        <p class="formula">
+          <span class="matrix"><table><tr><td>x′</td></tr><tr><td>y′</td></tr><tr><td>z′</td></tr><tr><td>1</td></tr></table></span>
+          ＝
+          <span class="matrix"><table>
+            <tr><td>a<sub>11</sub></td><td>a<sub>12</sub></td><td>a<sub>13</sub></td><td>a<sub>14</sub></td></tr>
+            <tr><td>a<sub>21</sub></td><td>a<sub>22</sub></td><td>a<sub>23</sub></td><td>a<sub>24</sub></td></tr>
+            <tr><td>a<sub>31</sub></td><td>a<sub>32</sub></td><td>a<sub>33</sub></td><td>a<sub>34</sub></td></tr>
+            <tr><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+          </table></span>
+          <span class="matrix"><table><tr><td>x</td></tr><tr><td>y</td></tr><tr><td>z</td></tr><tr><td>1</td></tr></table></span>
+        </p>
+        <p>左上の 3×3 の部分が拡大縮小・回転・せん断を、右端の列 (a<sub>14</sub>, a<sub>24</sub>, a<sub>34</sub>) が平行移動を表します。代表的な例を挙げます。</p>
+        <div class="matrix-examples">
+          <figure>
+            <span class="matrix"><table>
+              <tr><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+              <tr><td>0</td><td>0</td><td>2</td><td>0</td></tr>
+              <tr><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+            </table></span>
+            <figcaption>拡大（2倍）</figcaption>
+          </figure>
+          <figure>
+            <span class="matrix"><table>
+              <tr><td>1</td><td>0</td><td>0</td><td>3</td></tr>
+              <tr><td>0</td><td>1</td><td>0</td><td>−2</td></tr>
+              <tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+            </table></span>
+            <figcaption>平行移動（x方向に+3、y方向に−2）</figcaption>
+          </figure>
+          <figure>
+            <span class="matrix"><table>
+              <tr><td>0</td><td>−1</td><td>0</td><td>0</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+            </table></span>
+            <figcaption>z軸まわりの回転（90°）</figcaption>
+          </figure>
+        </div>
+        <div class="point">試してみよう：1行1列だけを 2 にして「3つ全部に適用」すると、物体が x 方向に2倍に伸びます。1行4列に 3 を入れると、全体が x 方向に3だけ移動します。</div>
+      </section>
+      <section>
+        <h2>4. 座標系について</h2>
+        <p>物体が画面に描かれるまでには、いくつかの座標系を順に変換していきます。</p>
+        <div class="flow">
+          <span class="box">モデリング座標系<br>（物体ごとの形）</span><span class="arrow">→</span>
+          <span class="box">ワールド座標系<br>（配置・変換行列）</span><span class="arrow">→</span>
+          <span class="box">投影座標系<br>（真上から見た平面）</span><span class="arrow">→</span>
+          <span class="box">ビューポート変換<br>（画面のピクセル）</span>
+        </div>
+        <ul>
+          <li><strong>モデリング座標系</strong>：家・車・木それぞれの形を表す、物体ごとの座標系です。</li>
+          <li><strong>ワールド座標系</strong>：物体を回転・移動して配置する、共通の3次元空間です。変換行列 M もここでかかります。</li>
+          <li><strong>投影座標系</strong>：視点の向きに合わせて3次元を平面に写したものです。「座標系」タブの上の図がこれにあたります。</li>
+          <li><strong>ビューポート変換</strong>：投影された図のうち、点線の枠の中だけを切り取って画面の大きさに合わせる変換です。「座標系」タブの下の図で確認できます。</li>
+        </ul>
+        <p>視点（TH・FI）を変えると投影のされ方が変わり、物体の配置や変換行列を変えるとワールド座標での位置が変わります。どの操作がどの段階に効いているのかを意識しながら触ってみてください。</p>
+      </section>
+    </main>
+    <footer class="page-foot">3D変換の学習教材 ― 家・車・木と変換行列</footer>
 
 <script type="text/javascript">
 (function () {
