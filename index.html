@@ -27,21 +27,26 @@
         #canvasRoot { width:1440px; height:667px; transform-origin:top left; }
         .mobile-panel { display:none; }
         @media (max-width:1100px) {
-            .mobile-panel { display:block; max-width:720px; margin:0 auto; padding:12px; box-sizing:border-box; }
-            .mobile-panel h2 { font-size:18px; margin:16px 0 8px; }
-            .mobile-panel .note { font-size:13px; color:#555; margin-bottom:8px; }
-            .matrix-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-            .matrix-grid input, .obj-grid input { width:100%; box-sizing:border-box; font-size:18px; padding:10px 6px; text-align:center; border:1px solid #999; border-radius:8px; }
-            .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-            .btn-row button { flex:1 1 30%; font-size:16px; padding:12px 6px; border:1px solid #888; border-radius:8px; background:#fff; }
+            /* スマホ: 3D表示だけを切り取って大きく見せ、操作パネルはタブ切り替えでコンパクトに */
+            .mobile-panel { display:block; max-width:720px; margin:0 auto; padding:8px 10px 16px; box-sizing:border-box; }
+            .tab-bar { display:flex; gap:6px; margin-bottom:8px; }
+            .tab-bar button { flex:1; font-size:15px; padding:9px 4px; border:1px solid #888; border-radius:8px; background:#eee; color:#333; }
+            .tab-bar button.active { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:bold; }
+            .tab-page { display:none; }
+            .tab-page.active { display:block; }
+            .mobile-panel .note { font-size:12px; color:#555; margin-bottom:6px; }
+            .matrix-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+            .matrix-grid input, .obj-grid input { width:100%; height:40px; box-sizing:border-box; font-size:16px; padding:4px; text-align:center; border:1px solid #999; border-radius:6px; }
+            .btn-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+            .btn-row button { flex:1 1 30%; font-size:14px; padding:9px 4px; border:1px solid #888; border-radius:6px; background:#fff; }
             .btn-row button:active { background:#dde8ff; }
-            #mmsgOut { min-height:1.4em; font-size:15px; margin-top:8px; color:#14532d; }
-            .slider-row { display:flex; align-items:center; gap:10px; margin:10px 0; font-size:16px; }
-            .slider-row label { width:3.5em; }
-            .slider-row input[type=range] { flex:1; height:32px; }
-            .slider-row output { width:4.5em; text-align:right; }
-            .obj-grid { display:grid; grid-template-columns:3em repeat(4,1fr); gap:8px; align-items:center; font-size:15px; }
-            .obj-grid .head { text-align:center; color:#555; }
+            #mmsgOut { min-height:1.3em; font-size:13px; margin-top:6px; color:#14532d; }
+            .slider-row { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:15px; }
+            .slider-row label { width:2.2em; }
+            .slider-row input[type=range] { flex:1; height:36px; }
+            .slider-row output { width:3.6em; text-align:right; }
+            .obj-grid { display:grid; grid-template-columns:2.2em repeat(4,1fr); gap:6px; align-items:center; font-size:14px; }
+            .obj-grid .head { text-align:center; color:#555; font-size:12px; }
         }
     </style>
     <link rel="stylesheet" href="https://cindyjs.org/dist/v0.8.8/CindyJS.css">
@@ -6056,8 +6061,13 @@ var cdy = CindyJS({
       </div>
     </div>
     <section class="mobile-panel" aria-label="スマホ用操作パネル">
-      <h2>変換行列 M（4×4）</h2>
-      <p class="note">数値を入れて適用ボタンを押してください。1/2 や sqrt(2) も入力できます。最下段 [0, 0, 0, 1] は固定です。</p>
+      <div class="tab-bar" role="tablist">
+        <button type="button" role="tab" data-tab="tabMatrix" class="active">行列</button>
+        <button type="button" role="tab" data-tab="tabView">視点</button>
+        <button type="button" role="tab" data-tab="tabObj">家・車・木</button>
+      </div>
+      <div class="tab-page active" id="tabMatrix">
+      <p class="note">変換行列 M（4×4）。1/2 や sqrt(2) も入力できます。最下段 [0, 0, 0, 1] は固定です。</p>
       <div class="matrix-grid">
         <input id="m0" inputmode="decimal" value="1" aria-label="行列 1行1列">
         <input id="m1" inputmode="decimal" value="0" aria-label="行列 1行2列">
@@ -6080,20 +6090,23 @@ var cdy = CindyJS({
         <button type="button" data-apply="5">単位行列にする</button>
       </div>
       <p id="mmsgOut" role="status"></p>
-
-      <h2>視点</h2>
+      </div>
+      <div class="tab-page" id="tabView">
       <div class="slider-row"><label for="thRange">TH</label>
         <input id="thRange" type="range" min="0" max="180" step="1" value="67"><output id="thOut">67°</output></div>
       <div class="slider-row"><label for="fiRange">FI</label>
         <input id="fiRange" type="range" min="0" max="360" step="1" value="310"><output id="fiOut">310°</output></div>
 
-      <h2>家・車・木の配置</h2>
+      </div>
+      <div class="tab-page" id="tabObj">
       <p class="note">回転（度）と X・Y・Z を入力すると、その場で図形に反映されます。</p>
       <div class="obj-grid">
         <div></div><div class="head">回転</div><div class="head">X</div><div class="head">Y</div><div class="head">Z</div>
         <div>家</div><input id="h0" type="number" step="any" value="30"><input id="h1" type="number" step="any" value="-4"><input id="h2" type="number" step="any" value="5"><input id="h3" type="number" step="any" value="0">
         <div>車</div><input id="c0" type="number" step="any" value="-45"><input id="c1" type="number" step="any" value="-4"><input id="c2" type="number" step="any" value="-4.5"><input id="c3" type="number" step="any" value="0">
         <div>木</div><input id="t0" type="number" step="any" value="45"><input id="t1" type="number" step="any" value="4"><input id="t2" type="number" step="any" value="5"><input id="t3" type="number" step="any" value="0">
+      </div>
+      <div class="btn-row"><button type="button" id="resetBtn">配置をもどす</button></div>
       </div>
     </section>
 
@@ -6102,15 +6115,35 @@ var cdy = CindyJS({
   var BASE_W = 1440, BASE_H = 667;
   var stage = document.getElementById('stage');
   var canvasRoot = document.getElementById('canvasRoot');
+  // スマホではキャンバスのうち3D表示部分（家・車・木と床）だけを切り取って表示する
+  var CROP = { x: 140, y: 135, w: 700, h: 365 };
   function fitStage() {
-    var scale = Math.min(1, document.documentElement.clientWidth / BASE_W);
-    stage.style.width = (BASE_W * scale) + 'px';
-    stage.style.height = (BASE_H * scale) + 'px';
-    canvasRoot.style.transform = 'scale(' + scale + ')';
+    var vw = document.documentElement.clientWidth;
+    if (window.matchMedia('(max-width: 1100px)').matches) {
+      var s = vw / CROP.w;
+      stage.style.width = vw + 'px';
+      stage.style.height = (CROP.h * s) + 'px';
+      canvasRoot.style.transform = 'scale(' + s + ') translate(' + (-CROP.x) + 'px,' + (-CROP.y) + 'px)';
+    } else {
+      var scale = Math.min(1, vw / BASE_W);
+      stage.style.width = (BASE_W * scale) + 'px';
+      stage.style.height = (BASE_H * scale) + 'px';
+      canvasRoot.style.transform = 'scale(' + scale + ')';
+    }
   }
   window.addEventListener('resize', fitStage);
   window.addEventListener('orientationchange', fitStage);
   fitStage();
+
+  // タブ切り替え（行列／視点／家・車・木）
+  document.querySelectorAll('.tab-bar button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-bar button').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-page').forEach(function (pg) { pg.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
 
   function evoke(code) {
     if (window.cdy && typeof cdy.evokeCS === 'function') cdy.evokeCS(code);
@@ -6163,6 +6196,22 @@ var cdy = CindyJS({
   fi.addEventListener('input', function () {
     document.getElementById('fiOut').textContent = fi.value + '°';
     evoke('FI.xy=[-5+' + fi.value + '/40,FI.y];');
+  });
+  // 配置をもどす: キャンバス内のリセットスイッチ RSW を実行側へ動かす
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    var init = { h: [30, -4, 5, 0], c: [-45, -4, -4.5, 0], t: [45, 4, 5, 0] };
+    ['h', 'c', 't'].forEach(function (key) {
+      for (var j = 0; j < 4; j++) document.getElementById(key + j).value = init[key][j];
+    });
+    // 既存のリセット処理（RSWスイッチ）と同じ内容を直接実行する
+    evoke('HROT.xy=[hmid,sy];HLX.xy=[hmid,sy-sdy];HLY.xy=[hmid,sy-2*sdy];HLZ.xy=[hmid,sy-3*sdy];'
+      + 'CROT.xy=[cmid,sy];CLX.xy=[cmid,sy-sdy];CLY.xy=[cmid,sy-2*sdy];CLZ.xy=[cmid,sy-3*sdy];'
+      + 'TROT.xy=[tmid,sy];TLX.xy=[tmid,sy-sdy];TLY.xy=[tmid,sy-2*sdy];TLZ.xy=[tmid,sy-3*sdy];'
+      + 'hPx=h0x;hPy=h0y;cPx=c0x;cPy=c0y;tPx=t0x;tPy=t0y;'
+      + 'h11=1;h12=0;h13=0;h14=0;h21=0;h22=1;h23=0;h24=0;h31=0;h32=0;h33=1;h34=0;'
+      + 'c11=1;c12=0;c13=0;c14=0;c21=0;c22=1;c23=0;c24=0;c31=0;c32=0;c33=1;c34=0;'
+      + 't11=1;t12=0;t13=0;t14=0;t21=0;t22=1;t23=0;t24=0;t31=0;t32=0;t33=1;t34=0;'
+      + 'MatApply(5);mmsg="配置と行列を初期の状態にもどしました";mmsgok=1;');
   });
   // 物体パラメータ: Text50〜Text61 へ反映（既存の描画処理がスライダーへ同期する）
   ['h', 'c', 't'].forEach(function (key, oi) {
