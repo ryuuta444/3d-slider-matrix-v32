@@ -26,7 +26,6 @@
         #stage { margin:0 auto; position:relative; overflow:hidden; }
         #canvasRoot { width:1440px; height:667px; transform-origin:top left; }
         .mobile-panel { display:none; }
-        .crop-mask { display:none; }
         @media (max-width:1100px) {
             /* スマホ: 3D表示だけを切り取って大きく見せ、操作パネルはタブ切り替えでコンパクトに。
                全体（3D表示＋パネル）は縦方向中央に置き、下に大きな余白が残らないようにする。
@@ -53,11 +52,6 @@
             .slider-row output { width:3.6em; text-align:right; }
             .obj-grid { display:grid; grid-template-columns:2.2em repeat(4,1fr); gap:6px; align-items:center; font-size:14px; }
             .obj-grid .head { text-align:center; color:#555; font-size:12px; }
-            /* クロップ範囲に入る説明文を隠すマスク（3D表示の壁の輪郭に沿わせる） */
-            .crop-mask { display:block; position:absolute; left:0; top:0; width:35%; height:29%; background:#f7f7f7; z-index:2; pointer-events:none;
-                clip-path:polygon(0 0, 100% 0, 100% 30%, 70% 68%, 38% 100%, 0 100%);
-                -webkit-mask-image:linear-gradient(to bottom right, #000 86%, transparent 99%);
-                mask-image:linear-gradient(to bottom right, #000 86%, transparent 99%); }
             .reset-row { display:flex; gap:6px; margin-bottom:8px; }
             .reset-row button { flex:1; font-size:13px; padding:7px 4px; border:1px solid #888; border-radius:8px; background:#fff; color:#333; }
             .reset-row button:active { background:#dde8ff; }
@@ -6079,7 +6073,6 @@ var cdy = CindyJS({
 </head>
 <body>
     <div id="stage">
-      <div class="crop-mask" aria-hidden="true"></div>
       <div id="canvasRoot">
         <div id="CSCanvas"></div>
       </div>
@@ -6163,8 +6156,8 @@ var cdy = CindyJS({
   var BASE_W = 1440, BASE_H = 667;
   var stage = document.getElementById('stage');
   var canvasRoot = document.getElementById('canvasRoot');
-  // スマホではキャンバスのうち3D表示部分（家・車・木と床）だけを切り取って表示する
-  var CROP = { x: 120, y: 40, w: 730, h: 470 };
+  // スマホではキャンバスのうち左上の説明文と3D表示部分（家・車・木と床）を切り取って表示する
+  var CROP = { x: 0, y: 0, w: 850, h: 510 };
   // 座標系タブ: 投影座標系（上）とビューポート変換図（下）が入る範囲
   var COORD_CROP = { x: 885, y: 112, w: 282, h: 552 };
   var currentCrop = CROP;
@@ -6178,7 +6171,6 @@ var cdy = CindyJS({
       stage.style.height = (crop.h * s) + 'px';
       var tx = -crop.x;
       canvasRoot.style.transform = 'scale(' + s + ') translate(' + tx + 'px,' + (-crop.y) + 'px)';
-      document.querySelector('.crop-mask').style.display = (crop === CROP) ? '' : 'none';
     } else {
       var scale = Math.min(1, vw / BASE_W);
       stage.style.width = (BASE_W * scale) + 'px';
