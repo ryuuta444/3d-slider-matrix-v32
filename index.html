@@ -2,113 +2,9 @@
 <html>
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-    <style type="text/css">
-        /* ===== responsive wrapper (added) ===== */
-        html, body { height: 100%; overflow: hidden; background: #e9e9e9; overscroll-behavior: none; }
-        body { -webkit-text-size-adjust: 100%; }
-        #rwd-app { position: fixed; inset: 0; display: flex; flex-direction: column;
-                   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-        #rwd-bar { flex: 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
-                   padding: 6px 8px; background: #1e293b; color: #fff; font: 14px/1.2 sans-serif; user-select: none; -webkit-user-select: none;
-                   overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-        #rwd-bar::-webkit-scrollbar { display: none; }
-        #rwd-bar > * { flex: 0 0 auto; }
-        #rwd-bar button { min-width: 44px; min-height: 48px; padding: 0 10px; font: bold 16px sans-serif; color: #222; background: #f4f4f4;
-                          border: 1px solid #888; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
-        #rwd-bar button:active { background: #cde; }
-        #rwd-bar button[aria-pressed="true"] { background: #ffd54a; border-color: #b8860b; }
-        #rwd-bar button.focus-on { background: #2563eb; border-color: #60a5fa; color: #fff; }
-        #rwd-bar button.primary { background: #0f766e; border-color: #14b8a6; color: #fff; }
-        #rwd-stage input[type="text"], #rwd-stage input:not([type]), #rwd-stage textarea {
-            font-size: 16px !important; padding: 2px 4px !important;
-            border: 1.5px solid #3b82f6 !important; border-radius: 4px !important;
-            background-color: #ffffff !important; color: #0f172a !important;
-            touch-action: manipulation !important; pointer-events: auto !important;
-            -webkit-user-select: text !important; user-select: text !important; }
-        :root { --qm-h: min(54dvh, 560px); }
-        @media (max-height: 500px) { :root { --qm-h: 64dvh; } }
-        #qm-backdrop { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: var(--qm-h);
-            background: transparent; z-index: 10001; pointer-events: none; }
-        #qm-backdrop.open { display: block; }
-        #qm { background: #fff; color: #0f172a; width: 100%; max-width: 720px; height: 100%; margin: 0 auto;
-            overflow-y: auto; border-radius: 16px 16px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-            box-shadow: 0 -8px 30px rgba(0,0,0,.35); font-family: sans-serif; pointer-events: auto;
-            box-sizing: border-box; -webkit-overflow-scrolling: touch; }
-        body.panel-open #rwd-app { bottom: var(--qm-h); }
-        @media (min-width: 900px) {
-            #qm-backdrop { left: auto; width: 430px; height: 100dvh; }
-            #qm { border-radius: 0; max-width: none; }
-            body.panel-open #rwd-app { bottom: 0; right: 430px; }
-        }
-        #qm h3 { font-size: 17px; margin: 0 0 10px; color: #1e3a8a; }
-        .qm-sec { margin-bottom: 16px; }
-        .qm-title { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; }
-        .qm-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .qm-grid-obj { display: grid; grid-template-columns: 64px 1fr 1fr 1fr; gap: 8px; align-items: center; font-size: 14px; }
-        .qm-input { width: 100%; min-height: 48px; font-size: 16px; padding: 8px 4px; box-sizing: border-box;
-            border: 1px solid #94a3b8; border-radius: 8px; text-align: center; background: #f8fafc; }
-        .qm-input:focus { outline: 2px solid #2563eb; background: #fff; }
-        .qm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-        .qm-btn { flex: 1 1 auto; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: none;
-            font-size: 15px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-        .qm-primary { background: #2563eb; color: #fff; }
-        .qm-secondary { background: #e2e8f0; color: #1e293b; }
-        .qm-note { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.5; }
-        .qm-range { width: 100%; min-height: 36px; accent-color: #2563eb; touch-action: manipulation; }
-        .qm-view-row { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; font-size: 14px; }
-        .qm-view-val { text-align: right; font-variant-numeric: tabular-nums; }
-        #rwd-zoom { min-width: 3.6em; text-align: center; }
-        #rwd-hint { display: none; flex: 0 0 auto; padding: 6px 10px; background: #334155; color: #ffe08a;
-                    font: 13px/1.4 sans-serif; }
-        #rwd-viewport { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; -webkit-overflow-scrolling: touch; background: #e9e9e9; }
-        #rwd-sizer { position: relative; margin: 0 auto; }
-        #rwd-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-        #rwd-stage canvas { touch-action: none; }
-        #rwd-app.pan #rwd-stage { pointer-events: none; }
-        #rwd-app.pan #rwd-viewport { cursor: grab; }
-        @media (pointer: coarse) { #rwd-bar button { min-height: 44px; min-width: 48px; } }
-        @media (max-width: 820px) { #rwd-hint { display: block; } }
-    </style>
-    <script type="text/javascript">
-    /* Cindy computes the pointer position as clientX - canvas.getBoundingClientRect().left,
-       which ignores CSS scaling. While a pointer event is being dispatched we therefore return
-       a rect in "unscaled" space so that Cindy receives the original 1440x667 canvas coordinates. */
-    (function () {
-      var inEvent = false, cx = 0, cy = 0;
-      window.__rwdScale = 1;
-      window.__rwdCtxAt = 0;
-      var og = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function () {
-        var r = og.apply(this, arguments);
-        if (!window.__rwdCtxAt && this.closest && this.closest('#rwd-stage')) window.__rwdCtxAt = Date.now();
-        return r;
-      };
-      var orig = HTMLCanvasElement.prototype.getBoundingClientRect;
-      HTMLCanvasElement.prototype.getBoundingClientRect = function () {
-        var R = orig.call(this);
-        var s = window.__rwdScale;
-        if (!inEvent || s === 1 || !this.closest || !this.closest('#rwd-stage')) return R;
-        var l = cx - (cx - R.left) / s, t = cy - (cy - R.top) / s;
-        var w = R.width / s, h = R.height / s;
-        return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h, x: l, y: t };
-      };
-      function rec(e) {
-        var p = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-        cx = p.clientX; cy = p.clientY; inEvent = true;
-        setTimeout(function () { inEvent = false; }, 0);
-      }
-      function clr() { inEvent = false; }
-      ['pointerdown','pointermove','pointerup','mousedown','mousemove','mouseup',
-       'touchstart','touchmove','touchend','touchcancel','click','dblclick','contextmenu'].forEach(function (n) {
-        window.addEventListener(n, rec, { capture: true, passive: true });
-        window.addEventListener(n, clr, { capture: false, passive: true });
-      });
-    })();
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     
-    <title>%E5%90%88%E4%BD%93%E7%89%88_3D%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%80%E3%83%BC_%E8%A1%8C%E5%88%97%E5%85%A5%E5%8A%9B%E6%AC%84%E5%8F%B3%E5%81%B4%E9%85%8D%E7%BD%AE%E3%83%BB%E3%83%9C%E3%82%BF%E3%83%B3%E6%93%8D%E4%BD%9C_v32.cdy</title>
+    <title>3Dスライダー・行列教材 v47｜家・車・木の変換を操作</title>
     <style type="text/css">
         * {
             margin: 0px;
@@ -123,6 +19,29 @@
             overflow-y: scroll;
             position: fixed;
             width: 100%;
+        }
+    
+        /* ===== レスポンシブ対応（PDF方式） ===== */
+        body { background:#f7f7f7; font-family:sans-serif; }
+        #stage { margin:0 auto; position:relative; overflow:hidden; }
+        #canvasRoot { width:1440px; height:667px; transform-origin:top left; }
+        .mobile-panel { display:none; }
+        @media (max-width:1100px) {
+            .mobile-panel { display:block; max-width:720px; margin:0 auto; padding:12px; box-sizing:border-box; }
+            .mobile-panel h2 { font-size:18px; margin:16px 0 8px; }
+            .mobile-panel .note { font-size:13px; color:#555; margin-bottom:8px; }
+            .matrix-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+            .matrix-grid input, .obj-grid input { width:100%; box-sizing:border-box; font-size:18px; padding:10px 6px; text-align:center; border:1px solid #999; border-radius:8px; }
+            .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+            .btn-row button { flex:1 1 30%; font-size:16px; padding:12px 6px; border:1px solid #888; border-radius:8px; background:#fff; }
+            .btn-row button:active { background:#dde8ff; }
+            #mmsgOut { min-height:1.4em; font-size:15px; margin-top:8px; color:#14532d; }
+            .slider-row { display:flex; align-items:center; gap:10px; margin:10px 0; font-size:16px; }
+            .slider-row label { width:3.5em; }
+            .slider-row input[type=range] { flex:1; height:32px; }
+            .slider-row output { width:4.5em; text-align:right; }
+            .obj-grid { display:grid; grid-template-columns:3em repeat(4,1fr); gap:8px; align-items:center; font-size:15px; }
+            .obj-grid .head { text-align:center; color:#555; }
         }
     </style>
     <link rel="stylesheet" href="https://cindyjs.org/dist/v0.8.8/CindyJS.css">
@@ -4749,6 +4668,58 @@ Drwxy():=(
   Expr([org_1,YMAX],tmp_5,tmp_4,AXSTYLE_3); 
   Letter(org,tmp_7,tmp_6,AXSTYLE_3);
 );
+// ==================================================
+// 行列ボタンの動作（v47と同じ方式：ボタン要素のクリックで、その場で実行）
+//   MatApply(1)=家 2=車 3=木 4=3つ全部に適用 / MatApply(5)=入力欄を単位行列にする
+//   各ボタン（BtnMatH など）の script から呼ばれる。
+// ==================================================
+MatApply(k):=(
+  regional(a11,a12,a13,a14,a21,a22,a23,a24,a31,a32,a33,a34,mvals,mbad,mq,mdet);
+  if(k==5,
+    Subsedit(62,"1"); Subsedit(63,"0"); Subsedit(64,"0"); Subsedit(65,"0");
+    Subsedit(66,"0"); Subsedit(67,"1"); Subsedit(68,"0"); Subsedit(69,"0");
+    Subsedit(70,"0"); Subsedit(71,"0"); Subsedit(72,"1"); Subsedit(73,"0");
+    mmsg="入力欄を単位行列にしました";
+    mmsgok=1;
+  ,
+    a11=parse(Textedit(62,"1")); a12=parse(Textedit(63,"0")); a13=parse(Textedit(64,"0")); a14=parse(Textedit(65,"0"));
+    a21=parse(Textedit(66,"0")); a22=parse(Textedit(67,"1")); a23=parse(Textedit(68,"0")); a24=parse(Textedit(69,"0"));
+    a31=parse(Textedit(70,"0")); a32=parse(Textedit(71,"0")); a33=parse(Textedit(72,"1")); a34=parse(Textedit(73,"0"));
+    mvals=[a11,a12,a13,a14,a21,a22,a23,a24,a31,a32,a33,a34];
+    mbad=0;
+    forall(1..12,mq,
+      if(mbad==0 & !isreal(mvals_mq),mbad=mq);
+    );
+    mdet=0;
+    if(mbad==0,
+      mdet=a11*(a22*a33-a23*a32)-a12*(a21*a33-a23*a31)+a13*(a21*a32-a22*a31);
+    );
+    if(mbad>0,
+      mmsg="数値でない欄： "+text(floor((mbad-1)/4)+1)+"行"+text(mod(mbad-1,4)+1)+"列";
+      mmsgok=0;
+    ,if(abs(mdet)<0.000001,
+      mmsg="行列式が0なので適用できません（物体が平面や線につぶれます）";
+      mmsgok=0;
+    ,
+      if(k==1 % k==4,
+        h11=a11;h12=a12;h13=a13;h14=a14;h21=a21;h22=a22;h23=a23;h24=a24;h31=a31;h32=a32;h33=a33;h34=a34;
+      );
+      if(k==2 % k==4,
+        c11=a11;c12=a12;c13=a13;c14=a14;c21=a21;c22=a22;c23=a23;c24=a24;c31=a31;c32=a32;c33=a33;c34=a34;
+      );
+      if(k==3 % k==4,
+        t11=a11;t12=a12;t13=a13;t14=a14;t21=a21;t22=a22;t23=a23;t24=a24;t31=a31;t32=a32;t33=a33;t34=a34;
+      );
+      if(k==1,mmsg="家に行列を適用しました");
+      if(k==2,mmsg="車に行列を適用しました");
+      if(k==3,mmsg="木に行列を適用しました");
+      if(k==4,mmsg="家・車・木に行列を適用しました");
+      mmsg=mmsg+"（行列式 "+Sprintf(mdet,3)+"）";
+      mmsgok=1;
+    ));
+  );
+);
+
 Ketcindyjsfigure=0;
 Ketcindyjsscale=1;
 
@@ -4786,7 +4757,6 @@ selTLY=Ptselected(TLY);
 selTLZ=Ptselected(TLZ);
 selVSW=Ptselected(VSW);
 selRSW=Ptselected(RSW);
-selCLK=Ptselected(CLK);
 selTH=Ptselected(TH);
 selFI=Ptselected(FI);
 dragging=selHROT % selHLX % selHLY % selHLZ % selCROT % selCLX % selCLY % selCLZ % selTROT % selTLX % selTLY % selTLZ % selVSW % selRSW % selTH % selFI;
@@ -4807,7 +4777,7 @@ if(vnow==1 & vprev==0,
 );
 vprev=vnow;
 
-Start3d([HROT,HLX,HLY,HLZ,CROT,CLX,CLY,CLZ,TROT,TLX,TLY,TLZ,CLK]);
+Start3d([HROT,HLX,HLY,HLZ,CROT,CLX,CLY,CLZ,TROT,TLX,TLY,TLZ]);
 if(!isreal(h11),h11=1;h12=0;h13=0;h14=0; h21=0;h22=1;h23=0;h24=0; h31=0;h32=0;h33=1;h34=0;);
 if(!isreal(c11),c11=1;c12=0;c13=0;c14=0; c21=0;c22=1;c23=0;c24=0; c31=0;c32=0;c33=1;c34=0;);
 if(!isreal(t11),t11=1;t12=0;t13=0;t14=0; t21=0;t22=1;t23=0;t24=0; t31=0;t32=0;t33=1;t34=0;);
@@ -4848,12 +4818,12 @@ hopt=["Color=brown","dr,2"];
 copt=["Color=red","dr,2"];
 topt=["Color=forestgreen","dr,2"];
 
-h0x=0;
-h0y=0;
-c0x=0;
-c0y=0;
-t0x=0;
-t0y=0;
+h0x=-4;
+h0y=5;
+c0x=-4;
+c0y=-4.5;
+t0x=4;
+t0y=5;
 
 Slider("HROT",[hxl,sy],[hxl+6,sy]);
 Slider("HLX",[hxl,sy-sdy],[hxl+6,sy-sdy]);
@@ -4962,9 +4932,6 @@ if(HSW.x>swmid,hmode=1);
 HSW.xy=[sw0+2.4*hmode,qy-2.6];
 hdraw=hmode;
 if(lite==1 & dragging,hdraw=0);
-pmode=0;
-if(PSW.x>swmid,pmode=1);
-PSW.xy=[sw0+2.4*pmode,qy-6.5];
 VSW.xy=[sw0+2.4*vnow,qy-3.9];
 if(!isreal(rprev),rprev=0);
 rnow=0;
@@ -4973,41 +4940,74 @@ if(rnow==1 & rprev==1 & !selRSW,rnow=0);
 if(!isreal(rhold),rhold=0);
 if(rnow==1 & rprev==0,
   rhold=2;
-  // Restore the arrangement shown when the page first opens:
-  // house (rot 30, X -4, Y 5, Z 0), car (rot -45, X -4, Y -4.5, Z 0),
-  // tree (rot 45, X 4, Y 5, Z 0). Slider mid positions give the default
-  // rotations; X/Y offsets are value/kxy and Z offset is value/2.
   HROT.xy=[hmid,sy];
-  HLX.xy=[hmid+(-4)/kxy,sy-sdy];
-  HLY.xy=[hmid+5/kxy,sy-2*sdy];
+  HLX.xy=[hmid,sy-sdy];
+  HLY.xy=[hmid,sy-2*sdy];
   HLZ.xy=[hmid,sy-3*sdy];
   CROT.xy=[cmid,sy];
-  CLX.xy=[cmid+(-4)/kxy,sy-sdy];
-  CLY.xy=[cmid+(-4.5)/kxy,sy-2*sdy];
+  CLX.xy=[cmid,sy-sdy];
+  CLY.xy=[cmid,sy-2*sdy];
   CLZ.xy=[cmid,sy-3*sdy];
   TROT.xy=[tmid,sy];
-  TLX.xy=[tmid+4/kxy,sy-sdy];
-  TLY.xy=[tmid+5/kxy,sy-2*sdy];
+  TLX.xy=[tmid,sy-sdy];
+  TLY.xy=[tmid,sy-2*sdy];
   TLZ.xy=[tmid,sy-3*sdy];
-  Subsedit(50,"30"); Subsedit(51,"-4"); Subsedit(52,"5"); Subsedit(53,"0");
-  Subsedit(54,"-45"); Subsedit(55,"-4"); Subsedit(56,"-4.5"); Subsedit(57,"0");
-  Subsedit(58,"45"); Subsedit(59,"4"); Subsedit(60,"5"); Subsedit(61,"0");
-  hPx=h0x-4;
-  hPy=h0y+5;
-  cPx=c0x-4;
-  cPy=c0y-4.5;
-  tPx=t0x+4;
-  tPy=t0y+5;
+  hPx=h0x;
+  hPy=h0y;
+  cPx=c0x;
+  cPy=c0y;
+  tPx=t0x;
+  tPy=t0y;
   h11=1;h12=0;h13=0;h14=0; h21=0;h22=1;h23=0;h24=0; h31=0;h32=0;h33=1;h34=0;
   c11=1;c12=0;c13=0;c14=0; c21=0;c22=1;c23=0;c24=0; c31=0;c32=0;c33=1;c34=0;
   t11=1;t12=0;t13=0;t14=0; t21=0;t22=1;t23=0;t24=0; t31=0;t32=0;t33=1;t34=0;
+  Subsedit(62,"1"); Subsedit(63,"0"); Subsedit(64,"0"); Subsedit(65,"0");
+  Subsedit(66,"0"); Subsedit(67,"1"); Subsedit(68,"0"); Subsedit(69,"0");
+  Subsedit(70,"0"); Subsedit(71,"0"); Subsedit(72,"1"); Subsedit(73,"0");
+  mmsg="配置と行列を初期の状態にもどしました";
+  mmsgok=1;
 );
 rprev=rnow;
 RSW.xy=[sw0+2.4*rnow,qy-5.2];
 fopt=["Color=gray"];
 if(hdraw==1,fopt=["Color=gray","nodisp"]);
 
-// X/Y sliders are world translation and do not move when rotating.
+if(!isreal(hPx),
+  hra=((HROT.x-hmid)*60+(30))*pi/180;
+  hPx=h0x+((HLX.x-hmid)*kxy)*cos(hra)-((HLY.x-hmid)*kxy)*sin(hra);
+  hPy=h0y+((HLX.x-hmid)*kxy)*sin(hra)+((HLY.x-hmid)*kxy)*cos(hra);
+);
+if(selHROT & !selHLX & !selHLY,
+  hra=((HROT.x-hmid)*60+(30))*pi/180;
+  ibdx=(hPx-h0x)*cos(hra)+(hPy-h0y)*sin(hra);
+  ibdy=-(hPx-h0x)*sin(hra)+(hPy-h0y)*cos(hra);
+  HLX.xy=[hmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+  HLY.xy=[hmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
+);
+if(!isreal(cPx),
+  cra=((CROT.x-cmid)*60+(-45))*pi/180;
+  cPx=c0x+((CLX.x-cmid)*kxy)*cos(cra)-((CLY.x-cmid)*kxy)*sin(cra);
+  cPy=c0y+((CLX.x-cmid)*kxy)*sin(cra)+((CLY.x-cmid)*kxy)*cos(cra);
+);
+if(selCROT & !selCLX & !selCLY,
+  cra=((CROT.x-cmid)*60+(-45))*pi/180;
+  ibdx=(cPx-c0x)*cos(cra)+(cPy-c0y)*sin(cra);
+  ibdy=-(cPx-c0x)*sin(cra)+(cPy-c0y)*cos(cra);
+  CLX.xy=[cmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+  CLY.xy=[cmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
+);
+if(!isreal(tPx),
+  tra=((TROT.x-tmid)*60+(45))*pi/180;
+  tPx=t0x+((TLX.x-tmid)*kxy)*cos(tra)-((TLY.x-tmid)*kxy)*sin(tra);
+  tPy=t0y+((TLX.x-tmid)*kxy)*sin(tra)+((TLY.x-tmid)*kxy)*cos(tra);
+);
+if(selTROT & !selTLX & !selTLY,
+  tra=((TROT.x-tmid)*60+(45))*pi/180;
+  ibdx=(tPx-t0x)*cos(tra)+(tPy-t0y)*sin(tra);
+  ibdy=-(tPx-t0x)*sin(tra)+(tPy-t0y)*cos(tra);
+  TLX.xy=[tmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+  TLY.xy=[tmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
+);
 hdv=(HROT.x-hmid)*60+(30);
 if(selHROT % rhold>0,
   Subsedit(50,text(round(hdv)+0));
@@ -5019,14 +5019,19 @@ if(selHROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(50,text(ibw)));
     if(abs(ibw-hdv)>0.001,
       HROT.xy=[hmid+(ibw-(30))/60,sy];
+      hra=ibw*pi/180;
+      ibdx=(hPx-h0x)*cos(hra)+(hPy-h0y)*sin(hra);
+      ibdy=-(hPx-h0x)*sin(hra)+(hPy-h0y)*cos(hra);
+      HLX.xy=[hmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+      HLY.xy=[hmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 hra=((HROT.x-hmid)*60+(30))*pi/180;
 hcr=cos(hra);
 hsr=sin(hra);
-hwx=h0x+((HLX.x-hmid)*kxy);
-hwy=h0y+((HLY.x-hmid)*kxy);
+hwx=h0x+((HLX.x-hmid)*kxy)*hcr-((HLY.x-hmid)*kxy)*hsr;
+hwy=h0y+((HLX.x-hmid)*kxy)*hsr+((HLY.x-hmid)*kxy)*hcr;
 if(selHROT % selHLX % selHLY % rhold>0,
   Subsedit(51,text(round(hwx*10)/10+0));
   Subsedit(52,text(round(hwy*10)/10+0));
@@ -5035,15 +5040,15 @@ if(selHROT % selHLX % selHLY % rhold>0,
   iby=parse(Textedit(52,text(round(hwy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(hwx*10)/10)>0.0005 % abs(iby-round(hwy*10)/10)>0.0005,
-      ibdx=ibx-h0x;
-      ibdy=iby-h0y;
+      ibdx=(ibx-h0x)*hcr+(iby-h0y)*hsr;
+      ibdy=-(ibx-h0x)*hsr+(iby-h0y)*hcr;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       HLX.xy=[hmid+ibcx/kxy,sy-sdy];
       HLY.xy=[hmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(51,text(round((h0x+ibcx)*10)/10+0));
-        Subsedit(52,text(round((h0y+ibcy)*10)/10+0));
+        Subsedit(51,text(round((h0x+ibcx*hcr-ibcy*hsr)*10)/10+0));
+        Subsedit(52,text(round((h0y+ibcx*hsr+ibcy*hcr)*10)/10+0));
       );
     );
   );
@@ -5071,14 +5076,19 @@ if(selCROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(54,text(ibw)));
     if(abs(ibw-cdv)>0.001,
       CROT.xy=[cmid+(ibw-(-45))/60,sy];
+      cra=ibw*pi/180;
+      ibdx=(cPx-c0x)*cos(cra)+(cPy-c0y)*sin(cra);
+      ibdy=-(cPx-c0x)*sin(cra)+(cPy-c0y)*cos(cra);
+      CLX.xy=[cmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+      CLY.xy=[cmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 cra=((CROT.x-cmid)*60+(-45))*pi/180;
 ccr=cos(cra);
 csr=sin(cra);
-cwx=c0x+((CLX.x-cmid)*kxy);
-cwy=c0y+((CLY.x-cmid)*kxy);
+cwx=c0x+((CLX.x-cmid)*kxy)*ccr-((CLY.x-cmid)*kxy)*csr;
+cwy=c0y+((CLX.x-cmid)*kxy)*csr+((CLY.x-cmid)*kxy)*ccr;
 if(selCROT % selCLX % selCLY % rhold>0,
   Subsedit(55,text(round(cwx*10)/10+0));
   Subsedit(56,text(round(cwy*10)/10+0));
@@ -5087,15 +5097,15 @@ if(selCROT % selCLX % selCLY % rhold>0,
   iby=parse(Textedit(56,text(round(cwy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(cwx*10)/10)>0.0005 % abs(iby-round(cwy*10)/10)>0.0005,
-      ibdx=ibx-c0x;
-      ibdy=iby-c0y;
+      ibdx=(ibx-c0x)*ccr+(iby-c0y)*csr;
+      ibdy=-(ibx-c0x)*csr+(iby-c0y)*ccr;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       CLX.xy=[cmid+ibcx/kxy,sy-sdy];
       CLY.xy=[cmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(55,text(round((c0x+ibcx)*10)/10+0));
-        Subsedit(56,text(round((c0y+ibcy)*10)/10+0));
+        Subsedit(55,text(round((c0x+ibcx*ccr-ibcy*csr)*10)/10+0));
+        Subsedit(56,text(round((c0y+ibcx*csr+ibcy*ccr)*10)/10+0));
       );
     );
   );
@@ -5123,14 +5133,19 @@ if(selTROT % rhold>0,
     if(abs(ibw-ibv)>0.001,Subsedit(58,text(ibw)));
     if(abs(ibw-tdv)>0.001,
       TROT.xy=[tmid+(ibw-(45))/60,sy];
+      tra=ibw*pi/180;
+      ibdx=(tPx-t0x)*cos(tra)+(tPy-t0y)*sin(tra);
+      ibdy=-(tPx-t0x)*sin(tra)+(tPy-t0y)*cos(tra);
+      TLX.xy=[tmid+max(-rng,min(rng,ibdx))/kxy,sy-sdy];
+      TLY.xy=[tmid+max(-rng,min(rng,ibdy))/kxy,sy-2*sdy];
     );
   );
 );
 tra=((TROT.x-tmid)*60+(45))*pi/180;
 tcr=cos(tra);
 tsr=sin(tra);
-twx=t0x+((TLX.x-tmid)*kxy);
-twy=t0y+((TLY.x-tmid)*kxy);
+twx=t0x+((TLX.x-tmid)*kxy)*tcr-((TLY.x-tmid)*kxy)*tsr;
+twy=t0y+((TLX.x-tmid)*kxy)*tsr+((TLY.x-tmid)*kxy)*tcr;
 if(selTROT % selTLX % selTLY % rhold>0,
   Subsedit(59,text(round(twx*10)/10+0));
   Subsedit(60,text(round(twy*10)/10+0));
@@ -5139,15 +5154,15 @@ if(selTROT % selTLX % selTLY % rhold>0,
   iby=parse(Textedit(60,text(round(twy*10)/10+0)));
   if(isreal(ibx) & isreal(iby),
     if(abs(ibx-round(twx*10)/10)>0.0005 % abs(iby-round(twy*10)/10)>0.0005,
-      ibdx=ibx-t0x;
-      ibdy=iby-t0y;
+      ibdx=(ibx-t0x)*tcr+(iby-t0y)*tsr;
+      ibdy=-(ibx-t0x)*tsr+(iby-t0y)*tcr;
       ibcx=max(-rng,min(rng,ibdx));
       ibcy=max(-rng,min(rng,ibdy));
       TLX.xy=[tmid+ibcx/kxy,sy-sdy];
       TLY.xy=[tmid+ibcy/kxy,sy-2*sdy];
       if(abs(ibcx-ibdx)>0.001 % abs(ibcy-ibdy)>0.001,
-        Subsedit(59,text(round((t0x+ibcx)*10)/10+0));
-        Subsedit(60,text(round((t0y+ibcy)*10)/10+0));
+        Subsedit(59,text(round((t0x+ibcx*tcr-ibcy*tsr)*10)/10+0));
+        Subsedit(60,text(round((t0y+ibcx*tsr+ibcy*tcr)*10)/10+0));
       );
     );
   );
@@ -5163,62 +5178,14 @@ if(selTLZ % rhold>0,
     if(abs(ibw-tzv)>0.001,TLZ.xy=[tmid+ibw/2,sy-3*sdy]);
   );
 );
-if(!isreal(clkPrev),clkPrev=0);
-mpos=mouse();
-mhit=0;
-forall(1..5,mbk,
-  mbq=bt_mbk;
-  if(mpos_1>=mbq_1 & mpos_1<=mbq_3 & mpos_2>=mbq_2 & mpos_2<=mbq_4,mhit=mbk);
-);
-clkMoved=0;
-if(isreal(clkSx),
-  if(abs(CLK.x-clkSx)+abs(CLK.y-clkSy)>0.05,clkMoved=1);
-);
-if(mhit>0,CLK.xy=mpos,CLK.xy=[200,200]);
-clkSx=CLK.x;
-clkSy=CLK.y;
-mdn=0;
-if(mouseisdown(),mdn=1);
-clkNow=0;
-if(selCLK & (mdn==1 % clkMoved==1),clkNow=1);
-if(clkNow==1 & clkPrev==0 & mhit>0,
-    if(mhit==5,
-      Subsedit(62,"1"); Subsedit(63,"0"); Subsedit(64,"0"); Subsedit(65,"0");
-      Subsedit(66,"0"); Subsedit(67,"1"); Subsedit(68,"0"); Subsedit(69,"0");
-      Subsedit(70,"0"); Subsedit(71,"0"); Subsedit(72,"1"); Subsedit(73,"0");
-      mmsg="入力欄を単位行列にしました";
-      mmsgok=1;
-    ,
-      a11=parse(Textedit(62,"1")); a12=parse(Textedit(63,"0")); a13=parse(Textedit(64,"0")); a14=parse(Textedit(65,"0"));
-      a21=parse(Textedit(66,"0")); a22=parse(Textedit(67,"1")); a23=parse(Textedit(68,"0")); a24=parse(Textedit(69,"0"));
-      a31=parse(Textedit(70,"0")); a32=parse(Textedit(71,"0")); a33=parse(Textedit(72,"1")); a34=parse(Textedit(73,"0"));
-      mvals=[a11,a12,a13,a14,a21,a22,a23,a24,a31,a32,a33,a34];
-      mbad=0;
-      forall(1..12,mq,
-        if(mbad==0 & !isreal(mvals_mq),mbad=mq);
-      );
-      if(mbad>0,
-        mmsg="数値でない欄： "+text(floor((mbad-1)/4)+1)+"行"+text(mod(mbad-1,4)+1)+"列";
-        mmsgok=0;
-      ,
-        if(mhit==1 % mhit==4,
-          h11=a11;h12=a12;h13=a13;h14=a14;h21=a21;h22=a22;h23=a23;h24=a24;h31=a31;h32=a32;h33=a33;h34=a34;
-        );
-        if(mhit==2 % mhit==4,
-          c11=a11;c12=a12;c13=a13;c14=a14;c21=a21;c22=a22;c23=a23;c24=a24;c31=a31;c32=a32;c33=a33;c34=a34;
-        );
-        if(mhit==3 % mhit==4,
-          t11=a11;t12=a12;t13=a13;t14=a14;t21=a21;t22=a22;t23=a23;t24=a24;t31=a31;t32=a32;t33=a33;t34=a34;
-        );
-        if(mhit==1,mmsg="家に行列を適用しました");
-        if(mhit==2,mmsg="車に行列を適用しました");
-        if(mhit==3,mmsg="木に行列を適用しました");
-        if(mhit==4,mmsg="家・車・木に行列を適用しました");
-        mmsgok=1;
-      );
-    );
-);
-clkPrev=clkNow;
+// 行列ボタン（v47と同じ：テキストボタン。クリックすると script が実行される）
+//   各ボタンは、bt の四角形の中心に置く（align:"center"）。
+//   押したときの動作は、各ボタンの script（MatApply(番号);）で実行される。
+BtnMatH.xy=[(bt_1_1+bt_1_3)/2,(bt_1_2+bt_1_4)/2+tyo];
+BtnMatC.xy=[(bt_2_1+bt_2_3)/2,(bt_2_2+bt_2_4)/2+tyo];
+BtnMatT.xy=[(bt_3_1+bt_3_3)/2,(bt_3_2+bt_3_4)/2+tyo];
+BtnMatAll.xy=[(bt_4_1+bt_4_3)/2,(bt_4_2+bt_4_4)/2+tyo];
+BtnMatId.xy=[(bt_5_1+bt_5_3)/2,(bt_5_2+bt_5_4)/2+tyo];
 
 if(rhold>0,rhold=rhold-1);
 
@@ -5238,47 +5205,71 @@ ts=sin(tr);
 
 hdx=(HLX.x-hmid)*kxy;
 hdy=(HLY.x-hmid)*kxy;
-hlx=hdx;
-hly=hdy;
+hlx=hdx*hc-hdy*hs;
+hly=hdx*hs+hdy*hc;
 hlz=(HLZ.x-hmid)*2;
 cdx=(CLX.x-cmid)*kxy;
 cdy=(CLY.x-cmid)*kxy;
-clx=cdx;
-cly=cdy;
+clx=cdx*cc-cdy*cs;
+cly=cdx*cs+cdy*cc;
 clz=(CLZ.x-cmid)*2;
 tdx=(TLX.x-tmid)*kxy;
 tdy=(TLY.x-tmid)*kxy;
-tlx=tdx;
-tly=tdy;
+tlx=tdx*tc-tdy*ts;
+tly=tdx*ts+tdy*tc;
 tlz=(TLZ.x-tmid)*2;
 
-HLocalX(x,y,z):=h11*((x-hpvx)*hscl)+h12*((y-hpvy)*hscl)+h13*(z-hlz);
-HLocalY(x,y,z):=h21*((x-hpvx)*hscl)+h22*((y-hpvy)*hscl)+h23*(z-hlz);
-HLocalZ(x,y,z):=h31*((x-hpvx)*hscl)+h32*((y-hpvy)*hscl)+h33*(z-hlz);
-HMX(x,y,z):=h0x+hlx+h14+HLocalX(x,y,z)*hc-HLocalY(x,y,z)*hs;
-HMY(x,y,z):=h0y+hly+h24+HLocalX(x,y,z)*hs+HLocalY(x,y,z)*hc;
-HMZ(x,y,z):=hlz+h34+HLocalZ(x,y,z);
+// ---- 座標変換（v33で作り直し） ----
+// (1) 形のデータ(x,y,z) → 配置後のワールド座標 P（スライダーの回転・X・Y・Z）
+//       回転の中心(hpvx,hpvy,0)を原点とし、hscl倍してから、Z軸まわりに回し、
+//       スライダーの位置 (h0x+hlx, h0y+hly, hlz) へ移す。
+//       ※ 呼び出し側の z は「形のz×hscl + hlz」（すでに配置後のz）なので、そのまま使う。
+// (2) 行列 M をワールド座標にかける： [x′ y′ z′ 1] = M × [Px Py Pz 1]
+//       M の3×3部分も第4列（平行移動）も、同じワールド座標系で一度にかかる。
+//       スライダーが中央（X=Y=Z=0）なら、回転の中心はワールド原点にあり、M はその点のまわりに働く。
+HPX(x,y,z):=h0x+hlx+((x-hpvx)*hscl)*hc-((y-hpvy)*hscl)*hs;
+HPY(x,y,z):=h0y+hly+((x-hpvx)*hscl)*hs+((y-hpvy)*hscl)*hc;
+HMX(x,y,z):=h11*HPX(x,y,z)+h12*HPY(x,y,z)+h13*z+h14;
+HMY(x,y,z):=h21*HPX(x,y,z)+h22*HPY(x,y,z)+h23*z+h24;
+HMZ(x,y,z):=h31*HPX(x,y,z)+h32*HPY(x,y,z)+h33*z+h34;
 
-CLocalX(x,y,z):=c11*((x-cpvx)*cscl)+c12*((y-cpvy)*cscl)+c13*(z-clz);
-CLocalY(x,y,z):=c21*((x-cpvx)*cscl)+c22*((y-cpvy)*cscl)+c23*(z-clz);
-CLocalZ(x,y,z):=c31*((x-cpvx)*cscl)+c32*((y-cpvy)*cscl)+c33*(z-clz);
-CMX(x,y,z):=c0x+clx+c14+CLocalX(x,y,z)*cc-CLocalY(x,y,z)*cs;
-CMY(x,y,z):=c0y+cly+c24+CLocalX(x,y,z)*cs+CLocalY(x,y,z)*cc;
-CMZ(x,y,z):=clz+c34+CLocalZ(x,y,z);
+CPX(x,y,z):=c0x+clx+((x-cpvx)*cscl)*cc-((y-cpvy)*cscl)*cs;
+CPY(x,y,z):=c0y+cly+((x-cpvx)*cscl)*cs+((y-cpvy)*cscl)*cc;
+CMX(x,y,z):=c11*CPX(x,y,z)+c12*CPY(x,y,z)+c13*z+c14;
+CMY(x,y,z):=c21*CPX(x,y,z)+c22*CPY(x,y,z)+c23*z+c24;
+CMZ(x,y,z):=c31*CPX(x,y,z)+c32*CPY(x,y,z)+c33*z+c34;
 
-TLocalX(x,y,z):=t11*((x-tpvx)*tscl)+t12*((y-tpvy)*tscl)+t13*(z-tlz);
-TLocalY(x,y,z):=t21*((x-tpvx)*tscl)+t22*((y-tpvy)*tscl)+t23*(z-tlz);
-TLocalZ(x,y,z):=t31*((x-tpvx)*tscl)+t32*((y-tpvy)*tscl)+t33*(z-tlz);
-TMX(x,y,z):=t0x+tlx+t14+TLocalX(x,y,z)*tc-TLocalY(x,y,z)*ts;
-TMY(x,y,z):=t0y+tly+t24+TLocalX(x,y,z)*ts+TLocalY(x,y,z)*tc;
-TMZ(x,y,z):=tlz+t34+TLocalZ(x,y,z);
+TPX(x,y,z):=t0x+tlx+((x-tpvx)*tscl)*tc-((y-tpvy)*tscl)*ts;
+TPY(x,y,z):=t0y+tly+((x-tpvx)*tscl)*ts+((y-tpvy)*tscl)*tc;
+TMX(x,y,z):=t11*TPX(x,y,z)+t12*TPY(x,y,z)+t13*z+t14;
+TMY(x,y,z):=t21*TPX(x,y,z)+t22*TPY(x,y,z)+t23*z+t24;
+TMZ(x,y,z):=t31*TPX(x,y,z)+t32*TPY(x,y,z)+t33*z+t34;
 
-HX(x,y):=HMX(x,y,hlz);
-HY(x,y):=HMY(x,y,hlz);
-CX(x,y):=CMX(x,y,clz);
-CY(x,y):=CMY(x,y,clz);
-TX(x,y):=TMX(x,y,tlz);
-TY(x,y):=TMY(x,y,tlz);
+// 1点ぶんの変換をまとめて行う関数（[x′,y′,z′] を返す）。
+//   HMX・HMY・HMZ を別々に呼ぶと、同じ計算を3回くり返すので、描画ではこちらを使う。
+HM(x,y,z):=(regional(px,py);
+  px=h0x+hlx+((x-hpvx)*hscl)*hc-((y-hpvy)*hscl)*hs;
+  py=h0y+hly+((x-hpvx)*hscl)*hs+((y-hpvy)*hscl)*hc;
+  [h11*px+h12*py+h13*z+h14,h21*px+h22*py+h23*z+h24,h31*px+h32*py+h33*z+h34]
+);
+CM(x,y,z):=(regional(px,py);
+  px=c0x+clx+((x-cpvx)*cscl)*cc-((y-cpvy)*cscl)*cs;
+  py=c0y+cly+((x-cpvx)*cscl)*cs+((y-cpvy)*cscl)*cc;
+  [c11*px+c12*py+c13*z+c14,c21*px+c22*py+c23*z+c24,c31*px+c32*py+c33*z+c34]
+);
+TM(x,y,z):=(regional(px,py);
+  px=t0x+tlx+((x-tpvx)*tscl)*tc-((y-tpvy)*tscl)*ts;
+  py=t0y+tly+((x-tpvx)*tscl)*ts+((y-tpvy)*tscl)*tc;
+  [t11*px+t12*py+t13*z+t14,t21*px+t22*py+t23*z+t24,t31*px+t32*py+t33*z+t34]
+);
+
+// [c] 投影（真上から見た平面）用：形のデータの (x,y,z) をそのまま受け取り、z も含めて変換する。
+HX(x,y,z):=HMX(x,y,z*hscl+hlz);
+HY(x,y,z):=HMY(x,y,z*hscl+hlz);
+CX(x,y,z):=CMX(x,y,z*cscl+clz);
+CY(x,y,z):=CMY(x,y,z*cscl+clz);
+TX(x,y,z):=TMX(x,y,z*tscl+tlz);
+TY(x,y,z):=TMY(x,y,z*tscl+tlz);
 
 hcx=HMX(hpvx,hpvy,hlz);
 hcy=HMY(hpvx,hpvy,hlz);
@@ -5290,13 +5281,20 @@ tcx=TMX(tpvx,tpvy,tlz);
 tcy=TMY(tpvx,tpvy,tlz);
 tcz=TMZ(tpvx,tpvy,tlz);
 
-hPx=hcx;hPy=hcy;
-cPx=ccx;cPy=ccy;
-tPx=tcx;tPy=tcy;
+if(!(selHROT & !selHLX & !selHLY),hPx=h0x+hlx;hPy=h0y+hly);
+if(!(selCROT & !selCLX & !selCLY),cPx=c0x+clx;cPy=c0y+cly);
+if(!(selTROT & !selTLX & !selTLY),tPx=t0x+tlx;tPy=t0y+tly);
 
-drawtext([pnx,pny-4],"家 ワールドXYZ（行列適用後） = ("+Sprintf(hcx,1)+", "+Sprintf(hcy,1)+", "+Sprintf(hcz,1)+")",align->"left");
-drawtext([pnx,pny-5.3],"車 ワールドXYZ（行列適用後） = ("+Sprintf(ccx,1)+", "+Sprintf(ccy,1)+", "+Sprintf(ccz,1)+")",align->"left");
-drawtext([pnx,pny-6.6],"木 ワールドXYZ（行列適用後） = ("+Sprintf(tcx,1)+", "+Sprintf(tcy,1)+", "+Sprintf(tcz,1)+")",align->"left");
+hmon=abs(h11-1)+abs(h12)+abs(h13)+abs(h14)+abs(h21)+abs(h22-1)+abs(h23)+abs(h24)+abs(h31)+abs(h32)+abs(h33-1)+abs(h34)>0.000001;
+cmon=abs(c11-1)+abs(c12)+abs(c13)+abs(c14)+abs(c21)+abs(c22-1)+abs(c23)+abs(c24)+abs(c31)+abs(c32)+abs(c33-1)+abs(c34)>0.000001;
+tmon=abs(t11-1)+abs(t12)+abs(t13)+abs(t14)+abs(t21)+abs(t22-1)+abs(t23)+abs(t24)+abs(t31)+abs(t32)+abs(t33-1)+abs(t34)>0.000001;
+hmst=""; if(hmon,hmst="  ［行列 適用中］");
+cmst=""; if(cmon,cmst="  ［行列 適用中］");
+tmst=""; if(tmon,tmst="  ［行列 適用中］");
+drawtext([pnx,pny-7.9],"※ スライダーと入力窓の X・Y・Z は、行列をかける前の位置",size->10,color->[0.45,0.45,0.5],align->"left");
+drawtext([pnx,pny-4],"家 ワールドXYZ（行列適用後） = ("+Sprintf(hcx,1)+", "+Sprintf(hcy,1)+", "+Sprintf(hcz,1)+")"+hmst,align->"left");
+drawtext([pnx,pny-5.3],"車 ワールドXYZ（行列適用後） = ("+Sprintf(ccx,1)+", "+Sprintf(ccy,1)+", "+Sprintf(ccz,1)+")"+cmst,align->"left");
+drawtext([pnx,pny-6.6],"木 ワールドXYZ（行列適用後） = ("+Sprintf(tcx,1)+", "+Sprintf(tcy,1)+", "+Sprintf(tcz,1)+")"+tmst,align->"left");
 
 
 Spaceline("FLOOR0",[[-18,-15,0],[18,-15,0],[18,18,0],[-18,18,0],[-18,-15,0]],fopt);
@@ -5378,315 +5376,315 @@ Spaceline("WALLLEFT0",[[-18,-15,0],[-18,18,0],[-18,18,12],[-18,-15,12],[-18,-15,
 if(hdraw==0,
 Spaceline("H1",
 [
- [HMX(0,0,0*hscl+hlz),HMY(0,0,0*hscl+hlz),HMZ(0,0,0*hscl+hlz)],
- [HMX(4,0,0*hscl+hlz),HMY(4,0,0*hscl+hlz),HMZ(4,0,0*hscl+hlz)],
- [HMX(4,3,0*hscl+hlz),HMY(4,3,0*hscl+hlz),HMZ(4,3,0*hscl+hlz)],
- [HMX(0,3,0*hscl+hlz),HMY(0,3,0*hscl+hlz),HMZ(0,3,0*hscl+hlz)],
- [HMX(0,0,0*hscl+hlz),HMY(0,0,0*hscl+hlz),HMZ(0,0,0*hscl+hlz)]
+ HM(0,0,0*hscl+hlz),
+ HM(4,0,0*hscl+hlz),
+ HM(4,3,0*hscl+hlz),
+ HM(0,3,0*hscl+hlz),
+ HM(0,0,0*hscl+hlz)
 ],hopt);
 
 Spaceline("H2",
 [
- [HMX(0,0,3*hscl+hlz),HMY(0,0,3*hscl+hlz),HMZ(0,0,3*hscl+hlz)],
- [HMX(4,0,3*hscl+hlz),HMY(4,0,3*hscl+hlz),HMZ(4,0,3*hscl+hlz)],
- [HMX(4,3,3*hscl+hlz),HMY(4,3,3*hscl+hlz),HMZ(4,3,3*hscl+hlz)],
- [HMX(0,3,3*hscl+hlz),HMY(0,3,3*hscl+hlz),HMZ(0,3,3*hscl+hlz)],
- [HMX(0,0,3*hscl+hlz),HMY(0,0,3*hscl+hlz),HMZ(0,0,3*hscl+hlz)]
+ HM(0,0,3*hscl+hlz),
+ HM(4,0,3*hscl+hlz),
+ HM(4,3,3*hscl+hlz),
+ HM(0,3,3*hscl+hlz),
+ HM(0,0,3*hscl+hlz)
 ],hopt);
 
 Spaceline("H3",
 [
- [HMX(0,0,0*hscl+hlz),HMY(0,0,0*hscl+hlz),HMZ(0,0,0*hscl+hlz)],
- [HMX(0,0,3*hscl+hlz),HMY(0,0,3*hscl+hlz),HMZ(0,0,3*hscl+hlz)]
+ HM(0,0,0*hscl+hlz),
+ HM(0,0,3*hscl+hlz)
 ],hopt);
 Spaceline("H4",
 [
- [HMX(4,0,0*hscl+hlz),HMY(4,0,0*hscl+hlz),HMZ(4,0,0*hscl+hlz)],
- [HMX(4,0,3*hscl+hlz),HMY(4,0,3*hscl+hlz),HMZ(4,0,3*hscl+hlz)]
+ HM(4,0,0*hscl+hlz),
+ HM(4,0,3*hscl+hlz)
 ],hopt);
 Spaceline("H5",
 [
- [HMX(4,3,0*hscl+hlz),HMY(4,3,0*hscl+hlz),HMZ(4,3,0*hscl+hlz)],
- [HMX(4,3,3*hscl+hlz),HMY(4,3,3*hscl+hlz),HMZ(4,3,3*hscl+hlz)]
+ HM(4,3,0*hscl+hlz),
+ HM(4,3,3*hscl+hlz)
 ],hopt);
 Spaceline("H6",
 [
- [HMX(0,3,0*hscl+hlz),HMY(0,3,0*hscl+hlz),HMZ(0,3,0*hscl+hlz)],
- [HMX(0,3,3*hscl+hlz),HMY(0,3,3*hscl+hlz),HMZ(0,3,3*hscl+hlz)]
+ HM(0,3,0*hscl+hlz),
+ HM(0,3,3*hscl+hlz)
 ],hopt);
 
 Spaceline("H7",
 [
- [HMX(0,0,3*hscl+hlz),HMY(0,0,3*hscl+hlz),HMZ(0,0,3*hscl+hlz)],
- [HMX(2,0,4.5*hscl+hlz),HMY(2,0,4.5*hscl+hlz),HMZ(2,0,4.5*hscl+hlz)],
- [HMX(4,0,3*hscl+hlz),HMY(4,0,3*hscl+hlz),HMZ(4,0,3*hscl+hlz)]
+ HM(0,0,3*hscl+hlz),
+ HM(2,0,4.5*hscl+hlz),
+ HM(4,0,3*hscl+hlz)
 ],hopt);
 Spaceline("H8",
 [
- [HMX(0,3,3*hscl+hlz),HMY(0,3,3*hscl+hlz),HMZ(0,3,3*hscl+hlz)],
- [HMX(2,3,4.5*hscl+hlz),HMY(2,3,4.5*hscl+hlz),HMZ(2,3,4.5*hscl+hlz)],
- [HMX(4,3,3*hscl+hlz),HMY(4,3,3*hscl+hlz),HMZ(4,3,3*hscl+hlz)]
+ HM(0,3,3*hscl+hlz),
+ HM(2,3,4.5*hscl+hlz),
+ HM(4,3,3*hscl+hlz)
 ],hopt);
 Spaceline("H9",
 [
- [HMX(2,0,4.5*hscl+hlz),HMY(2,0,4.5*hscl+hlz),HMZ(2,0,4.5*hscl+hlz)],
- [HMX(2,3,4.5*hscl+hlz),HMY(2,3,4.5*hscl+hlz),HMZ(2,3,4.5*hscl+hlz)]
+ HM(2,0,4.5*hscl+hlz),
+ HM(2,3,4.5*hscl+hlz)
 ],hopt);
 
 Spaceline("H10",
 [
- [HMX(1,0,0*hscl+hlz),HMY(1,0,0*hscl+hlz),HMZ(1,0,0*hscl+hlz)],
- [HMX(2,0,0*hscl+hlz),HMY(2,0,0*hscl+hlz),HMZ(2,0,0*hscl+hlz)],
- [HMX(2,0,2*hscl+hlz),HMY(2,0,2*hscl+hlz),HMZ(2,0,2*hscl+hlz)],
- [HMX(1,0,2*hscl+hlz),HMY(1,0,2*hscl+hlz),HMZ(1,0,2*hscl+hlz)],
- [HMX(1,0,0*hscl+hlz),HMY(1,0,0*hscl+hlz),HMZ(1,0,0*hscl+hlz)]
+ HM(1,0,0*hscl+hlz),
+ HM(2,0,0*hscl+hlz),
+ HM(2,0,2*hscl+hlz),
+ HM(1,0,2*hscl+hlz),
+ HM(1,0,0*hscl+hlz)
 ],hopt);
 
 Spaceline("H11",
 [
- [HMX(2.7,0,1.2*hscl+hlz),HMY(2.7,0,1.2*hscl+hlz),HMZ(2.7,0,1.2*hscl+hlz)],
- [HMX(3.5,0,1.2*hscl+hlz),HMY(3.5,0,1.2*hscl+hlz),HMZ(3.5,0,1.2*hscl+hlz)],
- [HMX(3.5,0,2.2*hscl+hlz),HMY(3.5,0,2.2*hscl+hlz),HMZ(3.5,0,2.2*hscl+hlz)],
- [HMX(2.7,0,2.2*hscl+hlz),HMY(2.7,0,2.2*hscl+hlz),HMZ(2.7,0,2.2*hscl+hlz)],
- [HMX(2.7,0,1.2*hscl+hlz),HMY(2.7,0,1.2*hscl+hlz),HMZ(2.7,0,1.2*hscl+hlz)]
+ HM(2.7,0,1.2*hscl+hlz),
+ HM(3.5,0,1.2*hscl+hlz),
+ HM(3.5,0,2.2*hscl+hlz),
+ HM(2.7,0,2.2*hscl+hlz),
+ HM(2.7,0,1.2*hscl+hlz)
 ],hopt);
 
 
 Spaceline("C1",
 [
- [CMX(0,0,0.5*cscl+clz),CMY(0,0,0.5*cscl+clz),CMZ(0,0,0.5*cscl+clz)],
- [CMX(6,0,0.5*cscl+clz),CMY(6,0,0.5*cscl+clz),CMZ(6,0,0.5*cscl+clz)],
- [CMX(6,3,0.5*cscl+clz),CMY(6,3,0.5*cscl+clz),CMZ(6,3,0.5*cscl+clz)],
- [CMX(0,3,0.5*cscl+clz),CMY(0,3,0.5*cscl+clz),CMZ(0,3,0.5*cscl+clz)],
- [CMX(0,0,0.5*cscl+clz),CMY(0,0,0.5*cscl+clz),CMZ(0,0,0.5*cscl+clz)]
+ CM(0,0,0.5*cscl+clz),
+ CM(6,0,0.5*cscl+clz),
+ CM(6,3,0.5*cscl+clz),
+ CM(0,3,0.5*cscl+clz),
+ CM(0,0,0.5*cscl+clz)
 ],copt);
 
 Spaceline("C2",
 [
- [CMX(0,0,1.8*cscl+clz),CMY(0,0,1.8*cscl+clz),CMZ(0,0,1.8*cscl+clz)],
- [CMX(1.5,0,1.8*cscl+clz),CMY(1.5,0,1.8*cscl+clz),CMZ(1.5,0,1.8*cscl+clz)],
- [CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)],
- [CMX(4,0,3*cscl+clz),CMY(4,0,3*cscl+clz),CMZ(4,0,3*cscl+clz)],
- [CMX(4.5,0,1.8*cscl+clz),CMY(4.5,0,1.8*cscl+clz),CMZ(4.5,0,1.8*cscl+clz)],
- [CMX(6,0,1.8*cscl+clz),CMY(6,0,1.8*cscl+clz),CMZ(6,0,1.8*cscl+clz)]
+ CM(0,0,1.8*cscl+clz),
+ CM(1.5,0,1.8*cscl+clz),
+ CM(1.8,0,3*cscl+clz),
+ CM(4,0,3*cscl+clz),
+ CM(4.5,0,1.8*cscl+clz),
+ CM(6,0,1.8*cscl+clz)
 ],copt);
 
 Spaceline("C3",
 [
- [CMX(0,3,1.8*cscl+clz),CMY(0,3,1.8*cscl+clz),CMZ(0,3,1.8*cscl+clz)],
- [CMX(1.5,3,1.8*cscl+clz),CMY(1.5,3,1.8*cscl+clz),CMZ(1.5,3,1.8*cscl+clz)],
- [CMX(1.8,3,3*cscl+clz),CMY(1.8,3,3*cscl+clz),CMZ(1.8,3,3*cscl+clz)],
- [CMX(4,3,3*cscl+clz),CMY(4,3,3*cscl+clz),CMZ(4,3,3*cscl+clz)],
- [CMX(4.5,3,1.8*cscl+clz),CMY(4.5,3,1.8*cscl+clz),CMZ(4.5,3,1.8*cscl+clz)],
- [CMX(6,3,1.8*cscl+clz),CMY(6,3,1.8*cscl+clz),CMZ(6,3,1.8*cscl+clz)]
+ CM(0,3,1.8*cscl+clz),
+ CM(1.5,3,1.8*cscl+clz),
+ CM(1.8,3,3*cscl+clz),
+ CM(4,3,3*cscl+clz),
+ CM(4.5,3,1.8*cscl+clz),
+ CM(6,3,1.8*cscl+clz)
 ],copt);
 
 Spaceline("C4",
 [
- [CMX(0,0,0.5*cscl+clz),CMY(0,0,0.5*cscl+clz),CMZ(0,0,0.5*cscl+clz)],
- [CMX(0,0,1.8*cscl+clz),CMY(0,0,1.8*cscl+clz),CMZ(0,0,1.8*cscl+clz)]
+ CM(0,0,0.5*cscl+clz),
+ CM(0,0,1.8*cscl+clz)
 ],copt);
 Spaceline("C5",
 [
- [CMX(6,0,0.5*cscl+clz),CMY(6,0,0.5*cscl+clz),CMZ(6,0,0.5*cscl+clz)],
- [CMX(6,0,1.8*cscl+clz),CMY(6,0,1.8*cscl+clz),CMZ(6,0,1.8*cscl+clz)]
+ CM(6,0,0.5*cscl+clz),
+ CM(6,0,1.8*cscl+clz)
 ],copt);
 Spaceline("C6",
 [
- [CMX(6,3,0.5*cscl+clz),CMY(6,3,0.5*cscl+clz),CMZ(6,3,0.5*cscl+clz)],
- [CMX(6,3,1.8*cscl+clz),CMY(6,3,1.8*cscl+clz),CMZ(6,3,1.8*cscl+clz)]
+ CM(6,3,0.5*cscl+clz),
+ CM(6,3,1.8*cscl+clz)
 ],copt);
 Spaceline("C7",
 [
- [CMX(0,3,0.5*cscl+clz),CMY(0,3,0.5*cscl+clz),CMZ(0,3,0.5*cscl+clz)],
- [CMX(0,3,1.8*cscl+clz),CMY(0,3,1.8*cscl+clz),CMZ(0,3,1.8*cscl+clz)]
+ CM(0,3,0.5*cscl+clz),
+ CM(0,3,1.8*cscl+clz)
 ],copt);
 
 Spaceline("C8",
 [
- [CMX(1.5,0,1.8*cscl+clz),CMY(1.5,0,1.8*cscl+clz),CMZ(1.5,0,1.8*cscl+clz)],
- [CMX(1.5,3,1.8*cscl+clz),CMY(1.5,3,1.8*cscl+clz),CMZ(1.5,3,1.8*cscl+clz)]
+ CM(1.5,0,1.8*cscl+clz),
+ CM(1.5,3,1.8*cscl+clz)
 ],copt);
 Spaceline("C9",
 [
- [CMX(4.5,0,1.8*cscl+clz),CMY(4.5,0,1.8*cscl+clz),CMZ(4.5,0,1.8*cscl+clz)],
- [CMX(4.5,3,1.8*cscl+clz),CMY(4.5,3,1.8*cscl+clz),CMZ(4.5,3,1.8*cscl+clz)]
+ CM(4.5,0,1.8*cscl+clz),
+ CM(4.5,3,1.8*cscl+clz)
 ],copt);
 Spaceline("C10",
 [
- [CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)],
- [CMX(1.8,3,3*cscl+clz),CMY(1.8,3,3*cscl+clz),CMZ(1.8,3,3*cscl+clz)]
+ CM(1.8,0,3*cscl+clz),
+ CM(1.8,3,3*cscl+clz)
 ],copt);
 Spaceline("C11",
 [
- [CMX(4,0,3*cscl+clz),CMY(4,0,3*cscl+clz),CMZ(4,0,3*cscl+clz)],
- [CMX(4,3,3*cscl+clz),CMY(4,3,3*cscl+clz),CMZ(4,3,3*cscl+clz)]
+ CM(4,0,3*cscl+clz),
+ CM(4,3,3*cscl+clz)
 ],copt);
 
 Spaceline("C12",
 [
- [CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)],
- [CMX(4,0,3*cscl+clz),CMY(4,0,3*cscl+clz),CMZ(4,0,3*cscl+clz)],
- [CMX(4,3,3*cscl+clz),CMY(4,3,3*cscl+clz),CMZ(4,3,3*cscl+clz)],
- [CMX(1.8,3,3*cscl+clz),CMY(1.8,3,3*cscl+clz),CMZ(1.8,3,3*cscl+clz)],
- [CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)]
+ CM(1.8,0,3*cscl+clz),
+ CM(4,0,3*cscl+clz),
+ CM(4,3,3*cscl+clz),
+ CM(1.8,3,3*cscl+clz),
+ CM(1.8,0,3*cscl+clz)
 ],copt);
 
 Spaceline("C13",
 [
- [CMX(1.5,0,1.8*cscl+clz),CMY(1.5,0,1.8*cscl+clz),CMZ(1.5,0,1.8*cscl+clz)],
- [CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)],
- [CMX(1.8,3,3*cscl+clz),CMY(1.8,3,3*cscl+clz),CMZ(1.8,3,3*cscl+clz)],
- [CMX(1.5,3,1.8*cscl+clz),CMY(1.5,3,1.8*cscl+clz),CMZ(1.5,3,1.8*cscl+clz)],
- [CMX(1.5,0,1.8*cscl+clz),CMY(1.5,0,1.8*cscl+clz),CMZ(1.5,0,1.8*cscl+clz)]
+ CM(1.5,0,1.8*cscl+clz),
+ CM(1.8,0,3*cscl+clz),
+ CM(1.8,3,3*cscl+clz),
+ CM(1.5,3,1.8*cscl+clz),
+ CM(1.5,0,1.8*cscl+clz)
 ],copt);
 
 Spaceline("C14",
 [
- [CMX(4.5,0,1.8*cscl+clz),CMY(4.5,0,1.8*cscl+clz),CMZ(4.5,0,1.8*cscl+clz)],
- [CMX(4,0,3*cscl+clz),CMY(4,0,3*cscl+clz),CMZ(4,0,3*cscl+clz)],
- [CMX(4,3,3*cscl+clz),CMY(4,3,3*cscl+clz),CMZ(4,3,3*cscl+clz)],
- [CMX(4.5,3,1.8*cscl+clz),CMY(4.5,3,1.8*cscl+clz),CMZ(4.5,3,1.8*cscl+clz)],
- [CMX(4.5,0,1.8*cscl+clz),CMY(4.5,0,1.8*cscl+clz),CMZ(4.5,0,1.8*cscl+clz)]
+ CM(4.5,0,1.8*cscl+clz),
+ CM(4,0,3*cscl+clz),
+ CM(4,3,3*cscl+clz),
+ CM(4.5,3,1.8*cscl+clz),
+ CM(4.5,0,1.8*cscl+clz)
 ],copt);
 
 Spaceline("C15",
 [
- [CMX(2,0,0.7*cscl+clz),CMY(2,0,0.7*cscl+clz),CMZ(2,0,0.7*cscl+clz)],
- [CMX(2,0,1.7*cscl+clz),CMY(2,0,1.7*cscl+clz),CMZ(2,0,1.7*cscl+clz)],
- [CMX(4,0,1.7*cscl+clz),CMY(4,0,1.7*cscl+clz),CMZ(4,0,1.7*cscl+clz)],
- [CMX(4,0,0.7*cscl+clz),CMY(4,0,0.7*cscl+clz),CMZ(4,0,0.7*cscl+clz)],
- [CMX(2,0,0.7*cscl+clz),CMY(2,0,0.7*cscl+clz),CMZ(2,0,0.7*cscl+clz)]
+ CM(2,0,0.7*cscl+clz),
+ CM(2,0,1.7*cscl+clz),
+ CM(4,0,1.7*cscl+clz),
+ CM(4,0,0.7*cscl+clz),
+ CM(2,0,0.7*cscl+clz)
 ],copt);
 
 
 Spaceline("T1",
 [
- [TMX(-0.3,-0.3,0*tscl+tlz),TMY(-0.3,-0.3,0*tscl+tlz),TMZ(-0.3,-0.3,0*tscl+tlz)],
- [TMX(0.3,-0.3,0*tscl+tlz),TMY(0.3,-0.3,0*tscl+tlz),TMZ(0.3,-0.3,0*tscl+tlz)],
- [TMX(0.3,0.3,0*tscl+tlz),TMY(0.3,0.3,0*tscl+tlz),TMZ(0.3,0.3,0*tscl+tlz)],
- [TMX(-0.3,0.3,0*tscl+tlz),TMY(-0.3,0.3,0*tscl+tlz),TMZ(-0.3,0.3,0*tscl+tlz)],
- [TMX(-0.3,-0.3,0*tscl+tlz),TMY(-0.3,-0.3,0*tscl+tlz),TMZ(-0.3,-0.3,0*tscl+tlz)]
+ TM(-0.3,-0.3,0*tscl+tlz),
+ TM(0.3,-0.3,0*tscl+tlz),
+ TM(0.3,0.3,0*tscl+tlz),
+ TM(-0.3,0.3,0*tscl+tlz),
+ TM(-0.3,-0.3,0*tscl+tlz)
 ],topt);
 
 Spaceline("T2",
 [
- [TMX(-0.3,-0.3,2*tscl+tlz),TMY(-0.3,-0.3,2*tscl+tlz),TMZ(-0.3,-0.3,2*tscl+tlz)],
- [TMX(0.3,-0.3,2*tscl+tlz),TMY(0.3,-0.3,2*tscl+tlz),TMZ(0.3,-0.3,2*tscl+tlz)],
- [TMX(0.3,0.3,2*tscl+tlz),TMY(0.3,0.3,2*tscl+tlz),TMZ(0.3,0.3,2*tscl+tlz)],
- [TMX(-0.3,0.3,2*tscl+tlz),TMY(-0.3,0.3,2*tscl+tlz),TMZ(-0.3,0.3,2*tscl+tlz)],
- [TMX(-0.3,-0.3,2*tscl+tlz),TMY(-0.3,-0.3,2*tscl+tlz),TMZ(-0.3,-0.3,2*tscl+tlz)]
+ TM(-0.3,-0.3,2*tscl+tlz),
+ TM(0.3,-0.3,2*tscl+tlz),
+ TM(0.3,0.3,2*tscl+tlz),
+ TM(-0.3,0.3,2*tscl+tlz),
+ TM(-0.3,-0.3,2*tscl+tlz)
 ],topt);
 
 Spaceline("T3",
 [
- [TMX(-0.3,-0.3,0*tscl+tlz),TMY(-0.3,-0.3,0*tscl+tlz),TMZ(-0.3,-0.3,0*tscl+tlz)],
- [TMX(-0.3,-0.3,2*tscl+tlz),TMY(-0.3,-0.3,2*tscl+tlz),TMZ(-0.3,-0.3,2*tscl+tlz)]
+ TM(-0.3,-0.3,0*tscl+tlz),
+ TM(-0.3,-0.3,2*tscl+tlz)
 ],topt);
 Spaceline("T4",
 [
- [TMX(0.3,-0.3,0*tscl+tlz),TMY(0.3,-0.3,0*tscl+tlz),TMZ(0.3,-0.3,0*tscl+tlz)],
- [TMX(0.3,-0.3,2*tscl+tlz),TMY(0.3,-0.3,2*tscl+tlz),TMZ(0.3,-0.3,2*tscl+tlz)]
+ TM(0.3,-0.3,0*tscl+tlz),
+ TM(0.3,-0.3,2*tscl+tlz)
 ],topt);
 Spaceline("T5",
 [
- [TMX(0.3,0.3,0*tscl+tlz),TMY(0.3,0.3,0*tscl+tlz),TMZ(0.3,0.3,0*tscl+tlz)],
- [TMX(0.3,0.3,2*tscl+tlz),TMY(0.3,0.3,2*tscl+tlz),TMZ(0.3,0.3,2*tscl+tlz)]
+ TM(0.3,0.3,0*tscl+tlz),
+ TM(0.3,0.3,2*tscl+tlz)
 ],topt);
 Spaceline("T6",
 [
- [TMX(-0.3,0.3,0*tscl+tlz),TMY(-0.3,0.3,0*tscl+tlz),TMZ(-0.3,0.3,0*tscl+tlz)],
- [TMX(-0.3,0.3,2*tscl+tlz),TMY(-0.3,0.3,2*tscl+tlz),TMZ(-0.3,0.3,2*tscl+tlz)]
+ TM(-0.3,0.3,0*tscl+tlz),
+ TM(-0.3,0.3,2*tscl+tlz)
 ],topt);
 
 Spaceline("T7",
 [
- [TMX(-1.5,-1.5,1.5*tscl+tlz),TMY(-1.5,-1.5,1.5*tscl+tlz),TMZ(-1.5,-1.5,1.5*tscl+tlz)],
- [TMX(1.5,-1.5,1.5*tscl+tlz),TMY(1.5,-1.5,1.5*tscl+tlz),TMZ(1.5,-1.5,1.5*tscl+tlz)],
- [TMX(1.5,1.5,1.5*tscl+tlz),TMY(1.5,1.5,1.5*tscl+tlz),TMZ(1.5,1.5,1.5*tscl+tlz)],
- [TMX(-1.5,1.5,1.5*tscl+tlz),TMY(-1.5,1.5,1.5*tscl+tlz),TMZ(-1.5,1.5,1.5*tscl+tlz)],
- [TMX(-1.5,-1.5,1.5*tscl+tlz),TMY(-1.5,-1.5,1.5*tscl+tlz),TMZ(-1.5,-1.5,1.5*tscl+tlz)]
+ TM(-1.5,-1.5,1.5*tscl+tlz),
+ TM(1.5,-1.5,1.5*tscl+tlz),
+ TM(1.5,1.5,1.5*tscl+tlz),
+ TM(-1.5,1.5,1.5*tscl+tlz),
+ TM(-1.5,-1.5,1.5*tscl+tlz)
 ],topt);
 
 Spaceline("T8",
 [
- [TMX(-1.5,-1.5,1.5*tscl+tlz),TMY(-1.5,-1.5,1.5*tscl+tlz),TMZ(-1.5,-1.5,1.5*tscl+tlz)],
- [TMX(0,0,3.8*tscl+tlz),TMY(0,0,3.8*tscl+tlz),TMZ(0,0,3.8*tscl+tlz)]
+ TM(-1.5,-1.5,1.5*tscl+tlz),
+ TM(0,0,3.8*tscl+tlz)
 ],topt);
 
 Spaceline("T9",
 [
- [TMX(1.5,-1.5,1.5*tscl+tlz),TMY(1.5,-1.5,1.5*tscl+tlz),TMZ(1.5,-1.5,1.5*tscl+tlz)],
- [TMX(0,0,3.8*tscl+tlz),TMY(0,0,3.8*tscl+tlz),TMZ(0,0,3.8*tscl+tlz)]
+ TM(1.5,-1.5,1.5*tscl+tlz),
+ TM(0,0,3.8*tscl+tlz)
 ],topt);
 
 Spaceline("T10",
 [
- [TMX(1.5,1.5,1.5*tscl+tlz),TMY(1.5,1.5,1.5*tscl+tlz),TMZ(1.5,1.5,1.5*tscl+tlz)],
- [TMX(0,0,3.8*tscl+tlz),TMY(0,0,3.8*tscl+tlz),TMZ(0,0,3.8*tscl+tlz)]
+ TM(1.5,1.5,1.5*tscl+tlz),
+ TM(0,0,3.8*tscl+tlz)
 ],topt);
 
 Spaceline("T11",
 [
- [TMX(-1.5,1.5,1.5*tscl+tlz),TMY(-1.5,1.5,1.5*tscl+tlz),TMZ(-1.5,1.5,1.5*tscl+tlz)],
- [TMX(0,0,3.8*tscl+tlz),TMY(0,0,3.8*tscl+tlz),TMZ(0,0,3.8*tscl+tlz)]
+ TM(-1.5,1.5,1.5*tscl+tlz),
+ TM(0,0,3.8*tscl+tlz)
 ],topt);
 
 Spaceline("T12",
 [
- [TMX(-1,-1,2.8*tscl+tlz),TMY(-1,-1,2.8*tscl+tlz),TMZ(-1,-1,2.8*tscl+tlz)],
- [TMX(1,-1,2.8*tscl+tlz),TMY(1,-1,2.8*tscl+tlz),TMZ(1,-1,2.8*tscl+tlz)],
- [TMX(1,1,2.8*tscl+tlz),TMY(1,1,2.8*tscl+tlz),TMZ(1,1,2.8*tscl+tlz)],
- [TMX(-1,1,2.8*tscl+tlz),TMY(-1,1,2.8*tscl+tlz),TMZ(-1,1,2.8*tscl+tlz)],
- [TMX(-1,-1,2.8*tscl+tlz),TMY(-1,-1,2.8*tscl+tlz),TMZ(-1,-1,2.8*tscl+tlz)]
+ TM(-1,-1,2.8*tscl+tlz),
+ TM(1,-1,2.8*tscl+tlz),
+ TM(1,1,2.8*tscl+tlz),
+ TM(-1,1,2.8*tscl+tlz),
+ TM(-1,-1,2.8*tscl+tlz)
 ],topt);
 
 Spaceline("T13",
 [
- [TMX(-1,-1,2.8*tscl+tlz),TMY(-1,-1,2.8*tscl+tlz),TMZ(-1,-1,2.8*tscl+tlz)],
- [TMX(0,0,5*tscl+tlz),TMY(0,0,5*tscl+tlz),TMZ(0,0,5*tscl+tlz)]
+ TM(-1,-1,2.8*tscl+tlz),
+ TM(0,0,5*tscl+tlz)
 ],topt);
 
 Spaceline("T14",
 [
- [TMX(1,-1,2.8*tscl+tlz),TMY(1,-1,2.8*tscl+tlz),TMZ(1,-1,2.8*tscl+tlz)],
- [TMX(0,0,5*tscl+tlz),TMY(0,0,5*tscl+tlz),TMZ(0,0,5*tscl+tlz)]
+ TM(1,-1,2.8*tscl+tlz),
+ TM(0,0,5*tscl+tlz)
 ],topt);
 
 Spaceline("T15",
 [
- [TMX(1,1,2.8*tscl+tlz),TMY(1,1,2.8*tscl+tlz),TMZ(1,1,2.8*tscl+tlz)],
- [TMX(0,0,5*tscl+tlz),TMY(0,0,5*tscl+tlz),TMZ(0,0,5*tscl+tlz)]
+ TM(1,1,2.8*tscl+tlz),
+ TM(0,0,5*tscl+tlz)
 ],topt);
 
 Spaceline("T16",
 [
- [TMX(-1,1,2.8*tscl+tlz),TMY(-1,1,2.8*tscl+tlz),TMZ(-1,1,2.8*tscl+tlz)],
- [TMX(0,0,5*tscl+tlz),TMY(0,0,5*tscl+tlz),TMZ(0,0,5*tscl+tlz)]
+ TM(-1,1,2.8*tscl+tlz),
+ TM(0,0,5*tscl+tlz)
 ],topt);
 );
 
 if(axflg==1,
-hov=[HMX(hpvx,hpvy,hlz),HMY(hpvx,hpvy,hlz),HMZ(hpvx,hpvy,hlz)];
+hov=HM(hpvx,hpvy,hlz);
 hvx=[HMX(hpvx+1,hpvy,hlz)-hcx,HMY(hpvx+1,hpvy,hlz)-hcy,HMZ(hpvx+1,hpvy,hlz)-hcz];
 hvy=[HMX(hpvx,hpvy+1,hlz)-hcx,HMY(hpvx,hpvy+1,hlz)-hcy,HMZ(hpvx,hpvy+1,hlz)-hcz];
-hvz=[HMX(hpvx,hpvy,hlz+1)-hcx,HMY(hpvx,hpvy,hlz+1)-hcy,HMZ(hpvx,hpvy,hlz+1)-hcz];
+hvz=[HMX(hpvx,hpvy,hlz+hscl)-hcx,HMY(hpvx,hpvy,hlz+hscl)-hcy,HMZ(hpvx,hpvy,hlz+hscl)-hcz];
 Spaceline("HAXX",[hov,hov+3*hvx,hov+2.5*hvx+0.2*hvz,hov+3*hvx,hov+2.5*hvx-0.2*hvz,hov+3*hvx,hov+2.5*hvx+0.2*hvy,hov+3*hvx,hov+2.5*hvx-0.2*hvy],["Color=magenta"]);
 Spaceline("HAXY",[hov,hov+3*hvy,hov+2.5*hvy+0.2*hvz,hov+3*hvy,hov+2.5*hvy-0.2*hvz,hov+3*hvy,hov+2.5*hvy+0.2*hvx,hov+3*hvy,hov+2.5*hvy-0.2*hvx],["Color=blue"]);
 Spaceline("HAXZ",[hov,hov+3*hvz,hov+2.5*hvz+0.2*hvx,hov+3*hvz,hov+2.5*hvz-0.2*hvx,hov+3*hvz,hov+2.5*hvz+0.2*hvy,hov+3*hvz,hov+2.5*hvz-0.2*hvy],["Color=orange"]);
 
-cov=[CMX(cpvx,cpvy,clz),CMY(cpvx,cpvy,clz),CMZ(cpvx,cpvy,clz)];
+cov=CM(cpvx,cpvy,clz);
 cvx=[CMX(cpvx+1,cpvy,clz)-ccx,CMY(cpvx+1,cpvy,clz)-ccy,CMZ(cpvx+1,cpvy,clz)-ccz];
 cvy=[CMX(cpvx,cpvy+1,clz)-ccx,CMY(cpvx,cpvy+1,clz)-ccy,CMZ(cpvx,cpvy+1,clz)-ccz];
-cvz=[CMX(cpvx,cpvy,clz+1)-ccx,CMY(cpvx,cpvy,clz+1)-ccy,CMZ(cpvx,cpvy,clz+1)-ccz];
+cvz=[CMX(cpvx,cpvy,clz+cscl)-ccx,CMY(cpvx,cpvy,clz+cscl)-ccy,CMZ(cpvx,cpvy,clz+cscl)-ccz];
 Spaceline("CAXX",[cov,cov+3*cvx,cov+2.5*cvx+0.2*cvz,cov+3*cvx,cov+2.5*cvx-0.2*cvz,cov+3*cvx,cov+2.5*cvx+0.2*cvy,cov+3*cvx,cov+2.5*cvx-0.2*cvy],["Color=magenta"]);
 Spaceline("CAXY",[cov,cov+3*cvy,cov+2.5*cvy+0.2*cvz,cov+3*cvy,cov+2.5*cvy-0.2*cvz,cov+3*cvy,cov+2.5*cvy+0.2*cvx,cov+3*cvy,cov+2.5*cvy-0.2*cvx],["Color=blue"]);
 Spaceline("CAXZ",[cov,cov+3*cvz,cov+2.5*cvz+0.2*cvx,cov+3*cvz,cov+2.5*cvz-0.2*cvx,cov+3*cvz,cov+2.5*cvz+0.2*cvy,cov+3*cvz,cov+2.5*cvz-0.2*cvy],["Color=orange"]);
 
-tov=[TMX(tpvx,tpvy,tlz),TMY(tpvx,tpvy,tlz),TMZ(tpvx,tpvy,tlz)];
+tov=TM(tpvx,tpvy,tlz);
 tvx=[TMX(tpvx+1,tpvy,tlz)-tcx,TMY(tpvx+1,tpvy,tlz)-tcy,TMZ(tpvx+1,tpvy,tlz)-tcz];
 tvy=[TMX(tpvx,tpvy+1,tlz)-tcx,TMY(tpvx,tpvy+1,tlz)-tcy,TMZ(tpvx,tpvy+1,tlz)-tcz];
-tvz=[TMX(tpvx,tpvy,tlz+1)-tcx,TMY(tpvx,tpvy,tlz+1)-tcy,TMZ(tpvx,tpvy,tlz+1)-tcz];
+tvz=[TMX(tpvx,tpvy,tlz+tscl)-tcx,TMY(tpvx,tpvy,tlz+tscl)-tcy,TMZ(tpvx,tpvy,tlz+tscl)-tcz];
 Spaceline("TAXX",[tov,tov+2.5*tvx,tov+2.0*tvx+0.2*tvz,tov+2.5*tvx,tov+2.0*tvx-0.2*tvz,tov+2.5*tvx,tov+2.0*tvx+0.2*tvy,tov+2.5*tvx,tov+2.0*tvx-0.2*tvy],["Color=magenta"]);
 Spaceline("TAXY",[tov,tov+2.5*tvy,tov+2.0*tvy+0.2*tvz,tov+2.5*tvy,tov+2.0*tvy-0.2*tvz,tov+2.5*tvy,tov+2.0*tvy+0.2*tvx,tov+2.5*tvy,tov+2.0*tvy-0.2*tvx],["Color=blue"]);
 Spaceline("TAXZ",[tov,tov+2.5*tvz,tov+2.0*tvz+0.2*tvx,tov+2.5*tvz,tov+2.0*tvz-0.2*tvx,tov+2.5*tvz,tov+2.0*tvz+0.2*tvy,tov+2.5*tvz,tov+2.0*tvz-0.2*tvy],["Color=orange"]);
@@ -5697,62 +5695,62 @@ drawtext([pnx,pny-1.3],"モデリング座標系：各物体の座標軸",align-
 drawtext([pnx,pny-2.6],"（マゼンタ=x軸、青=y軸、オレンジ=z軸）",align->"left");
 
 if(hdraw==1,
-  Pointdata3d("HV1",[HMX(0,0,0*hscl+hlz),HMY(0,0,0*hscl+hlz),HMZ(0,0,0*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV2",[HMX(4,0,0*hscl+hlz),HMY(4,0,0*hscl+hlz),HMZ(4,0,0*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV3",[HMX(4,0,3*hscl+hlz),HMY(4,0,3*hscl+hlz),HMZ(4,0,3*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV4",[HMX(2,0,4.5*hscl+hlz),HMY(2,0,4.5*hscl+hlz),HMZ(2,0,4.5*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV5",[HMX(0,0,3*hscl+hlz),HMY(0,0,3*hscl+hlz),HMZ(0,0,3*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV6",[HMX(0,3,0*hscl+hlz),HMY(0,3,0*hscl+hlz),HMZ(0,3,0*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV7",[HMX(4,3,0*hscl+hlz),HMY(4,3,0*hscl+hlz),HMZ(4,3,0*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV8",[HMX(4,3,3*hscl+hlz),HMY(4,3,3*hscl+hlz),HMZ(4,3,3*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV9",[HMX(2,3,4.5*hscl+hlz),HMY(2,3,4.5*hscl+hlz),HMZ(2,3,4.5*hscl+hlz)],["nodisp"]);
-  Pointdata3d("HV10",[HMX(0,3,3*hscl+hlz),HMY(0,3,3*hscl+hlz),HMZ(0,3,3*hscl+hlz)],["nodisp"]);
+  Pointdata3d("HV1",HM(0,0,0*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV2",HM(4,0,0*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV3",HM(4,0,3*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV4",HM(2,0,4.5*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV5",HM(0,0,3*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV6",HM(0,3,0*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV7",HM(4,3,0*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV8",HM(4,3,3*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV9",HM(2,3,4.5*hscl+hlz),["nodisp"]);
+  Pointdata3d("HV10",HM(0,3,3*hscl+hlz),["nodisp"]);
   hpl=["HV1","HV2","HV3","HV4","HV5","HV6","HV7","HV8","HV9","HV10"];
   hfc=[hpl_[1,2,3,5],hpl_[5,3,4],hpl_[6,7,8,10],hpl_[10,8,9],hpl_[1,2,7,6],hpl_[2,3,8,7],hpl_[3,4,9,8],hpl_[4,5,10,9],hpl_[5,1,6,10]];
   VertexEdgeFace("H",hfc,["Obj=n"]);
-  Pointdata3d("CV1",[CMX(0,0,0.5*cscl+clz),CMY(0,0,0.5*cscl+clz),CMZ(0,0,0.5*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV2",[CMX(6,0,0.5*cscl+clz),CMY(6,0,0.5*cscl+clz),CMZ(6,0,0.5*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV3",[CMX(6,3,0.5*cscl+clz),CMY(6,3,0.5*cscl+clz),CMZ(6,3,0.5*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV4",[CMX(0,3,0.5*cscl+clz),CMY(0,3,0.5*cscl+clz),CMZ(0,3,0.5*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV5",[CMX(0,0,1.8*cscl+clz),CMY(0,0,1.8*cscl+clz),CMZ(0,0,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV6",[CMX(6,0,1.8*cscl+clz),CMY(6,0,1.8*cscl+clz),CMZ(6,0,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV7",[CMX(6,3,1.8*cscl+clz),CMY(6,3,1.8*cscl+clz),CMZ(6,3,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV8",[CMX(0,3,1.8*cscl+clz),CMY(0,3,1.8*cscl+clz),CMZ(0,3,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV9",[CMX(1.5,0,1.8*cscl+clz),CMY(1.5,0,1.8*cscl+clz),CMZ(1.5,0,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV10",[CMX(4.5,0,1.8*cscl+clz),CMY(4.5,0,1.8*cscl+clz),CMZ(4.5,0,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV11",[CMX(4.5,3,1.8*cscl+clz),CMY(4.5,3,1.8*cscl+clz),CMZ(4.5,3,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV12",[CMX(1.5,3,1.8*cscl+clz),CMY(1.5,3,1.8*cscl+clz),CMZ(1.5,3,1.8*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV13",[CMX(1.8,0,3*cscl+clz),CMY(1.8,0,3*cscl+clz),CMZ(1.8,0,3*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV14",[CMX(4,0,3*cscl+clz),CMY(4,0,3*cscl+clz),CMZ(4,0,3*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV15",[CMX(4,3,3*cscl+clz),CMY(4,3,3*cscl+clz),CMZ(4,3,3*cscl+clz)],["nodisp"]);
-  Pointdata3d("CV16",[CMX(1.8,3,3*cscl+clz),CMY(1.8,3,3*cscl+clz),CMZ(1.8,3,3*cscl+clz)],["nodisp"]);
+  Pointdata3d("CV1",CM(0,0,0.5*cscl+clz),["nodisp"]);
+  Pointdata3d("CV2",CM(6,0,0.5*cscl+clz),["nodisp"]);
+  Pointdata3d("CV3",CM(6,3,0.5*cscl+clz),["nodisp"]);
+  Pointdata3d("CV4",CM(0,3,0.5*cscl+clz),["nodisp"]);
+  Pointdata3d("CV5",CM(0,0,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV6",CM(6,0,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV7",CM(6,3,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV8",CM(0,3,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV9",CM(1.5,0,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV10",CM(4.5,0,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV11",CM(4.5,3,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV12",CM(1.5,3,1.8*cscl+clz),["nodisp"]);
+  Pointdata3d("CV13",CM(1.8,0,3*cscl+clz),["nodisp"]);
+  Pointdata3d("CV14",CM(4,0,3*cscl+clz),["nodisp"]);
+  Pointdata3d("CV15",CM(4,3,3*cscl+clz),["nodisp"]);
+  Pointdata3d("CV16",CM(1.8,3,3*cscl+clz),["nodisp"]);
   cpl=["CV1","CV2","CV3","CV4","CV5","CV6","CV7","CV8","CV9","CV10","CV11","CV12","CV13","CV14","CV15","CV16"];
   cfc=[cpl_[1,2,3,4],cpl_[1,2,6,5],cpl_[4,3,7,8],cpl_[1,4,8,5],cpl_[2,3,7,6],cpl_[5,9,12,8],cpl_[10,6,7,11],cpl_[9,10,14,13],cpl_[12,11,15,16],cpl_[13,14,15,16],cpl_[9,12,16,13],cpl_[10,14,15,11]];
   VertexEdgeFace("C",cfc,["Obj=n"]);
-  Pointdata3d("TV1",[TMX(-0.3,-0.3,0*tscl+tlz),TMY(-0.3,-0.3,0*tscl+tlz),TMZ(-0.3,-0.3,0*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV2",[TMX(0.3,-0.3,0*tscl+tlz),TMY(0.3,-0.3,0*tscl+tlz),TMZ(0.3,-0.3,0*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV3",[TMX(0.3,0.3,0*tscl+tlz),TMY(0.3,0.3,0*tscl+tlz),TMZ(0.3,0.3,0*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV4",[TMX(-0.3,0.3,0*tscl+tlz),TMY(-0.3,0.3,0*tscl+tlz),TMZ(-0.3,0.3,0*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV5",[TMX(-0.3,-0.3,2*tscl+tlz),TMY(-0.3,-0.3,2*tscl+tlz),TMZ(-0.3,-0.3,2*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV6",[TMX(0.3,-0.3,2*tscl+tlz),TMY(0.3,-0.3,2*tscl+tlz),TMZ(0.3,-0.3,2*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV7",[TMX(0.3,0.3,2*tscl+tlz),TMY(0.3,0.3,2*tscl+tlz),TMZ(0.3,0.3,2*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV8",[TMX(-0.3,0.3,2*tscl+tlz),TMY(-0.3,0.3,2*tscl+tlz),TMZ(-0.3,0.3,2*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV9",[TMX(-1.5,-1.5,1.5*tscl+tlz),TMY(-1.5,-1.5,1.5*tscl+tlz),TMZ(-1.5,-1.5,1.5*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV10",[TMX(1.5,-1.5,1.5*tscl+tlz),TMY(1.5,-1.5,1.5*tscl+tlz),TMZ(1.5,-1.5,1.5*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV11",[TMX(1.5,1.5,1.5*tscl+tlz),TMY(1.5,1.5,1.5*tscl+tlz),TMZ(1.5,1.5,1.5*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV12",[TMX(-1.5,1.5,1.5*tscl+tlz),TMY(-1.5,1.5,1.5*tscl+tlz),TMZ(-1.5,1.5,1.5*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV13",[TMX(0,0,3.8*tscl+tlz),TMY(0,0,3.8*tscl+tlz),TMZ(0,0,3.8*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV14",[TMX(-1,-1,2.8*tscl+tlz),TMY(-1,-1,2.8*tscl+tlz),TMZ(-1,-1,2.8*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV15",[TMX(1,-1,2.8*tscl+tlz),TMY(1,-1,2.8*tscl+tlz),TMZ(1,-1,2.8*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV16",[TMX(1,1,2.8*tscl+tlz),TMY(1,1,2.8*tscl+tlz),TMZ(1,1,2.8*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV17",[TMX(-1,1,2.8*tscl+tlz),TMY(-1,1,2.8*tscl+tlz),TMZ(-1,1,2.8*tscl+tlz)],["nodisp"]);
-  Pointdata3d("TV18",[TMX(0,0,5*tscl+tlz),TMY(0,0,5*tscl+tlz),TMZ(0,0,5*tscl+tlz)],["nodisp"]);
+  Pointdata3d("TV1",TM(-0.3,-0.3,0*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV2",TM(0.3,-0.3,0*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV3",TM(0.3,0.3,0*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV4",TM(-0.3,0.3,0*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV5",TM(-0.3,-0.3,2*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV6",TM(0.3,-0.3,2*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV7",TM(0.3,0.3,2*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV8",TM(-0.3,0.3,2*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV9",TM(-1.5,-1.5,1.5*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV10",TM(1.5,-1.5,1.5*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV11",TM(1.5,1.5,1.5*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV12",TM(-1.5,1.5,1.5*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV13",TM(0,0,3.8*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV14",TM(-1,-1,2.8*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV15",TM(1,-1,2.8*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV16",TM(1,1,2.8*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV17",TM(-1,1,2.8*tscl+tlz),["nodisp"]);
+  Pointdata3d("TV18",TM(0,0,5*tscl+tlz),["nodisp"]);
   tpl=["TV1","TV2","TV3","TV4","TV5","TV6","TV7","TV8","TV9","TV10","TV11","TV12","TV13","TV14","TV15","TV16","TV17","TV18"];
   tfc=[tpl_[1,2,6,5],tpl_[2,3,7,6],tpl_[3,4,8,7],tpl_[4,1,5,8],tpl_[9,10,13],tpl_[10,11,13],tpl_[11,12,13],tpl_[12,9,13],tpl_[9,10,11,12],tpl_[14,15,18],tpl_[15,16,18],tpl_[16,17,18],tpl_[17,14,18],tpl_[14,15,16,17]];
   VertexEdgeFace("T",tfc,["Obj=n"]);
-  Spaceline("HDOOR",[[HMX(1,-0.03,0*hscl+hlz),HMY(1,-0.03,0*hscl+hlz),HMZ(1,-0.03,0*hscl+hlz)],[HMX(2,-0.03,0*hscl+hlz),HMY(2,-0.03,0*hscl+hlz),HMZ(2,-0.03,0*hscl+hlz)],[HMX(2,-0.03,2*hscl+hlz),HMY(2,-0.03,2*hscl+hlz),HMZ(2,-0.03,2*hscl+hlz)],[HMX(1,-0.03,2*hscl+hlz),HMY(1,-0.03,2*hscl+hlz),HMZ(1,-0.03,2*hscl+hlz)],[HMX(1,-0.03,0*hscl+hlz),HMY(1,-0.03,0*hscl+hlz),HMZ(1,-0.03,0*hscl+hlz)]],["nodisp"]);
-  Spaceline("HWIN",[[HMX(2.7,-0.03,1.2*hscl+hlz),HMY(2.7,-0.03,1.2*hscl+hlz),HMZ(2.7,-0.03,1.2*hscl+hlz)],[HMX(3.5,-0.03,1.2*hscl+hlz),HMY(3.5,-0.03,1.2*hscl+hlz),HMZ(3.5,-0.03,1.2*hscl+hlz)],[HMX(3.5,-0.03,2.2*hscl+hlz),HMY(3.5,-0.03,2.2*hscl+hlz),HMZ(3.5,-0.03,2.2*hscl+hlz)],[HMX(2.7,-0.03,2.2*hscl+hlz),HMY(2.7,-0.03,2.2*hscl+hlz),HMZ(2.7,-0.03,2.2*hscl+hlz)],[HMX(2.7,-0.03,1.2*hscl+hlz),HMY(2.7,-0.03,1.2*hscl+hlz),HMZ(2.7,-0.03,1.2*hscl+hlz)]],["nodisp"]);
-  Spaceline("CWIN",[[CMX(2,-0.03,0.7*cscl+clz),CMY(2,-0.03,0.7*cscl+clz),CMZ(2,-0.03,0.7*cscl+clz)],[CMX(2,-0.03,1.7*cscl+clz),CMY(2,-0.03,1.7*cscl+clz),CMZ(2,-0.03,1.7*cscl+clz)],[CMX(4,-0.03,1.7*cscl+clz),CMY(4,-0.03,1.7*cscl+clz),CMZ(4,-0.03,1.7*cscl+clz)],[CMX(4,-0.03,0.7*cscl+clz),CMY(4,-0.03,0.7*cscl+clz),CMZ(4,-0.03,0.7*cscl+clz)],[CMX(2,-0.03,0.7*cscl+clz),CMY(2,-0.03,0.7*cscl+clz),CMZ(2,-0.03,0.7*cscl+clz)]],["nodisp"]);
+  Spaceline("HDOOR",[HM(1,-0.03,0*hscl+hlz),HM(2,-0.03,0*hscl+hlz),HM(2,-0.03,2*hscl+hlz),HM(1,-0.03,2*hscl+hlz),HM(1,-0.03,0*hscl+hlz)],["nodisp"]);
+  Spaceline("HWIN",[HM(2.7,-0.03,1.2*hscl+hlz),HM(3.5,-0.03,1.2*hscl+hlz),HM(3.5,-0.03,2.2*hscl+hlz),HM(2.7,-0.03,2.2*hscl+hlz),HM(2.7,-0.03,1.2*hscl+hlz)],["nodisp"]);
+  Spaceline("CWIN",[CM(2,-0.03,0.7*cscl+clz),CM(2,-0.03,1.7*cscl+clz),CM(4,-0.03,1.7*cscl+clz),CM(4,-0.03,0.7*cscl+clz),CM(2,-0.03,0.7*cscl+clz)],["nodisp"]);
   allf=["phf3dH","phf3dC","phf3dT"];
   Nohiddenbyfaces("GR",["sl3dFLOOR0","sl3dFLOORX1","sl3dFLOORX2","sl3dFLOORX3","sl3dFLOORX4","sl3dFLOORX5","sl3dFLOORY1","sl3dFLOORY2","sl3dFLOORY3","sl3dFLOORY4","sl3dFLOORY5","sl3dWALLBACK0","sl3dWALLLEFT0"],allf,["Color=gray"],["nodisp"]);
   Nohiddenbyfaces("H",["phe3dH","sl3dHDOOR","sl3dHWIN"],allf,hopt,["nodisp"]);
@@ -5854,12 +5852,13 @@ mvrl=-20;
 mvrr=20;
 mvrd=-15;
 mvru=15;
-mvhP=[[HX(0,0),HY(0,0)],[HX(4,0),HY(4,0)],[HX(2,0),HY(2,0)],[HX(0,3),HY(0,3)],[HX(4,3),HY(4,3)],[HX(2,3),HY(2,3)]];
-mvcP=[[CX(0,0),CY(0,0)],[CX(6,0),CY(6,0)],[CX(6,3),CY(6,3)],[CX(0,3),CY(0,3)],[CX(1.5,0),CY(1.5,0)],[CX(1.5,3),CY(1.5,3)],[CX(4.5,0),CY(4.5,0)],[CX(4.5,3),CY(4.5,3)],[CX(4,0),CY(4,0)],[CX(1.8,0),CY(1.8,0)],[CX(4,3),CY(4,3)],[CX(1.8,3),CY(1.8,3)]];
-mvtP=[[TX(-0.3,-0.3),TY(-0.3,-0.3)],[TX(0.3,-0.3),TY(0.3,-0.3)],[TX(0.3,0.3),TY(0.3,0.3)],[TX(-0.3,0.3),TY(-0.3,0.3)],[TX(-1.5,-1.5),TY(-1.5,-1.5)],[TX(1.5,-1.5),TY(1.5,-1.5)],[TX(0,0),TY(0,0)],[TX(1.5,1.5),TY(1.5,1.5)],[TX(-1.5,1.5),TY(-1.5,1.5)],[TX(-1,-1),TY(-1,-1)],[TX(1,-1),TY(1,-1)],[TX(1,1),TY(1,1)],[TX(-1,1),TY(-1,1)]];
-mvhE=[[1,2],[2,3],[3,1],[4,5],[5,6],[6,4],[2,5],[4,1],[3,6]];
-mvcE=[[1,2],[2,3],[3,4],[4,1],[1,5],[5,6],[6,4],[7,2],[3,8],[8,7],[5,7],[7,9],[9,10],[10,5],[6,8],[8,11],[11,12],[12,6],[9,11],[12,10]];
-mvtE=[[1,2],[2,3],[3,4],[4,1],[5,6],[6,7],[7,5],[6,8],[8,7],[8,9],[9,7],[9,5],[10,11],[11,7],[7,10],[11,12],[12,7],[12,13],[13,7],[13,10]];
+// [c] の図は、3Dの図と同じ頂点・辺を、z も含めて変換してから真上に投影する。
+mvhP=[[HX(0,0,0),HY(0,0,0)],[HX(4,0,0),HY(4,0,0)],[HX(4,3,0),HY(4,3,0)],[HX(0,3,0),HY(0,3,0)],[HX(0,0,3),HY(0,0,3)],[HX(4,0,3),HY(4,0,3)],[HX(4,3,3),HY(4,3,3)],[HX(0,3,3),HY(0,3,3)],[HX(2,0,4.5),HY(2,0,4.5)],[HX(2,3,4.5),HY(2,3,4.5)]];
+mvcP=[[CX(0,0,0.5),CY(0,0,0.5)],[CX(6,0,0.5),CY(6,0,0.5)],[CX(6,3,0.5),CY(6,3,0.5)],[CX(0,3,0.5),CY(0,3,0.5)],[CX(0,0,1.8),CY(0,0,1.8)],[CX(6,0,1.8),CY(6,0,1.8)],[CX(6,3,1.8),CY(6,3,1.8)],[CX(0,3,1.8),CY(0,3,1.8)],[CX(1.5,0,1.8),CY(1.5,0,1.8)],[CX(4.5,0,1.8),CY(4.5,0,1.8)],[CX(4.5,3,1.8),CY(4.5,3,1.8)],[CX(1.5,3,1.8),CY(1.5,3,1.8)],[CX(1.8,0,3),CY(1.8,0,3)],[CX(4,0,3),CY(4,0,3)],[CX(4,3,3),CY(4,3,3)],[CX(1.8,3,3),CY(1.8,3,3)]];
+mvtP=[[TX(-0.3,-0.3,0),TY(-0.3,-0.3,0)],[TX(0.3,-0.3,0),TY(0.3,-0.3,0)],[TX(0.3,0.3,0),TY(0.3,0.3,0)],[TX(-0.3,0.3,0),TY(-0.3,0.3,0)],[TX(-0.3,-0.3,2),TY(-0.3,-0.3,2)],[TX(0.3,-0.3,2),TY(0.3,-0.3,2)],[TX(0.3,0.3,2),TY(0.3,0.3,2)],[TX(-0.3,0.3,2),TY(-0.3,0.3,2)],[TX(-1.5,-1.5,1.5),TY(-1.5,-1.5,1.5)],[TX(1.5,-1.5,1.5),TY(1.5,-1.5,1.5)],[TX(1.5,1.5,1.5),TY(1.5,1.5,1.5)],[TX(-1.5,1.5,1.5),TY(-1.5,1.5,1.5)],[TX(0,0,3.8),TY(0,0,3.8)],[TX(-1,-1,2.8),TY(-1,-1,2.8)],[TX(1,-1,2.8),TY(1,-1,2.8)],[TX(1,1,2.8),TY(1,1,2.8)],[TX(-1,1,2.8),TY(-1,1,2.8)],[TX(0,0,5),TY(0,0,5)]];
+mvhE=[[1,2],[2,3],[3,4],[4,1],[5,6],[6,7],[7,8],[8,5],[1,5],[2,6],[3,7],[4,8],[5,9],[9,6],[8,10],[10,7],[9,10]];
+mvcE=[[1,2],[2,3],[3,4],[4,1],[1,5],[2,6],[3,7],[4,8],[5,9],[9,13],[13,14],[14,10],[10,6],[8,12],[12,16],[16,15],[15,11],[11,7],[9,12],[10,11],[13,16],[14,15]];
+mvtE=[[1,2],[2,3],[3,4],[4,1],[5,6],[6,7],[7,8],[8,5],[1,5],[2,6],[3,7],[4,8],[9,10],[10,11],[11,12],[12,9],[9,13],[10,13],[11,13],[12,13],[14,15],[15,16],[16,17],[17,14],[14,18],[15,18],[16,18],[17,18]];
 MVbox(mvx0,2,16.8,12.6,[0.88,0.9,0.95]);
 MVbox(mvc1x+mvxl*mvk1,mvc1y+mvyb*mvk1,(mvxr-mvxl)*mvk1,(mvyt-mvyb)*mvk1,[1,1,1]);
 MVbox(mvx0,14.6,16.8,1.1,[0.33,0.48,0.78]);
@@ -5937,31 +5936,12 @@ drawtext([mx0+mdx+mcw/2+mox,my0-3*mdy+tyo+moy],"0",size->11,color->[0.45,0.45,0.
 drawtext([mx0+2*mdx+mcw/2+mox,my0-3*mdy+tyo+moy],"0",size->11,color->[0.45,0.45,0.5],align->"center");
 drawtext([mx0+3*mdx+mcw/2+mox,my0-3*mdy+tyo+moy],"1",size->11,color->[0.45,0.45,0.5],align->"center");
 drawtext([mx0-0.1,my0-3*mdy-1.3],"最下段 [0,0,0,1] は固定",size->9,color->[0.5,0.5,0.55],align->"left");
-forall(1..5,mbk,
-  mbq=bt_mbk;
-  mbc=btc_mbk;
-  mbf=mbc;
-  mbs=0;
-  mbd=mbc*0.45;
-  if(mhit==mbk,mbf=mbc*0.90);
-  if(mhit==mbk & clkNow==1,mbf=mbc*0.74;mbs=0.08);
-  fillpoly([[mbq_1+0.1,mbq_2-0.1],[mbq_3+0.1,mbq_2-0.1],[mbq_3+0.1,mbq_4-0.1],[mbq_1+0.1,mbq_4-0.1]],color->[0.75,0.75,0.8],alpha->1);
-  fillpoly([[mbq_1+mbs,mbq_2-mbs],[mbq_3+mbs,mbq_2-mbs],[mbq_3+mbs,mbq_4-mbs],[mbq_1+mbs,mbq_4-mbs]],color->mbf,alpha->1);
-  draw([[mbq_1+mbs,mbq_2-mbs],[mbq_3+mbs,mbq_2-mbs],[mbq_3+mbs,mbq_4-mbs],[mbq_1+mbs,mbq_4-mbs],[mbq_1+mbs,mbq_2-mbs]],color->mbd,size->1.2);
-  drawtext([(mbq_1+mbq_3)/2+mbs,(mbq_2+mbq_4)/2-mbs+tyo],btl_mbk,size->11,align->"center");
-);
 mmc=[0.35,0.35,0.4];
 if(mmsgok==1,mmc=[0.1,0.4,0.15]);
 if(mmsgok==0,mmc=[0.8,0.1,0.1]);
 drawtext([mbl,msgy],mmsg,size->11,color->mmc,align->"left");
 drawtext([mbl,hint1y],"数値のほか 1/2 や sqrt(2) も入力できます",size->9,color->[0.5,0.5,0.55],align->"left");
 drawtext([mbl,hint2y],"入力したあと、ボタンをクリックすると実行します",size->9,color->[0.5,0.5,0.55],align->"left");
-mdebug=1;
-if(mdebug==1,
-  dsel="0"; if(selCLK,dsel="1");
-  drawtext([mbl,mpb+0.3],"hit="+text(mhit)+" sel="+dsel+" down="+text(mdn)+" mv="+text(clkMoved),size->9,color->[0.75,0.25,0.25],align->"left");
-);
-
 Windispg();
 fillpoly([[-9.4,-11.9],[-5.3,-11.9],[-5.3,-9.8],[-9.4,-9.8]],color->[0.9686,0.9686,0.9686],alpha->1);
 drawtext([-5.4,-10.25],"TH "+Sprintf((TH.x+5)*20,1)+"°",size->12,align->"right");
@@ -5995,7 +5975,6 @@ var cdy = CindyJS({
     {name: "HLX", type: "Free", pos: [4.0, 3.578313253012048, -0.24096385542168672], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
     {name: "AXSW", type: "Free", pos: [4.0, 2.2962962962962963, 0.10582010582010584], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
     {name: "HSW", type: "Free", pos: [4.0, 2.305084745762712, 0.11299435028248589], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
-    {name: "CLK", type: "Free", pos: [200.0, 200.0, 1.0], color: [1.0, 1.0, 1.0], labeled: false, textsize: 10.0, size: 8.0, border: false, alpha: 0.0 },
   {name: "VSW", type: "Free", pos: [4.0, 2.1581920903954805, 0.11299435028248589], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
     {name: "RSW", type: "Free", pos: [4.0, 2.0112994350282487, 0.11299435028248589], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
     {name: "HLY", type: "Free", pos: [-3.9879879879879883, -4.0, 0.24024024024024024], color: [1.0, 0.0, 0.0], labeled: false, textsize: 10.0, size: 3.0, border: true },
@@ -6035,6 +6014,11 @@ var cdy = CindyJS({
     {name: "Text59", type: "EditableText", pos: [4.0, -3.6745800827883963, 0.24691358024691362], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 0.784, 0.0], fillalpha: 0.5, minwidth: 60, text: "4"},
     {name: "Text60", type: "EditableText", pos: [3.884414840022522, -4.0, 0.23977869382855077], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 0.784, 0.0], fillalpha: 0.5, minwidth: 60, text: "5"},
     {name: "Text61", type: "EditableText", pos: [3.5061046978301817, -4.0, 0.21642621591544337], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 0.784, 0.0], fillalpha: 0.5, minwidth: 60, text: "0"},
+    {name: "BtnMatH", type: "Button", pos: [4.0, 0.0, 0.1], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 0.92, 0.82], fillalpha: 1.0, textsize: 12.0, align: "center", text: "家に適用", script: "MatApply(1);"},
+    {name: "BtnMatC", type: "Button", pos: [4.0, 0.0, 0.1], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 0.86, 0.86], fillalpha: 1.0, textsize: 12.0, align: "center", text: "車に適用", script: "MatApply(2);"},
+    {name: "BtnMatT", type: "Button", pos: [4.0, 0.0, 0.1], color: [0.0, 0.0, 0.0], fillcolor: [0.86, 0.96, 0.86], fillalpha: 1.0, textsize: 12.0, align: "center", text: "木に適用", script: "MatApply(3);"},
+    {name: "BtnMatAll", type: "Button", pos: [4.0, 0.0, 0.1], color: [0.0, 0.0, 0.0], fillcolor: [0.84, 0.90, 1.0], fillalpha: 1.0, textsize: 12.0, align: "center", text: "3つ全部に適用", script: "MatApply(4);"},
+    {name: "BtnMatId", type: "Button", pos: [4.0, 0.0, 0.1], color: [0.0, 0.0, 0.0], fillcolor: [0.90, 0.90, 0.92], fillalpha: 1.0, textsize: 12.0, align: "center", text: "入力欄を単位行列にする", script: "MatApply(5);"},
     {name: "Text62", type: "EditableText", pos: [4.0, 0.634989200863931, 0.08639308855291578], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 1.0, 1.0], fillalpha: 1.0, minwidth: 44, text: "1"},
     {name: "Text63", type: "EditableText", pos: [4.0, 0.60431654676259, 0.08221993833504626], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 1.0, 1.0], fillalpha: 1.0, minwidth: 44, text: "0"},
     {name: "Text64", type: "EditableText", pos: [4.0, 0.5764705882352941, 0.0784313725490196], color: [0.0, 0.0, 0.0], fillcolor: [1.0, 1.0, 1.0], fillalpha: 1.0, minwidth: 44, text: "0"},
@@ -6066,394 +6050,132 @@ var cdy = CindyJS({
     </script>
 </head>
 <body>
-    <div id="rwd-app">
-  <div id="rwd-bar">
-    <button type="button" data-focus="all">全体</button>
-    <button type="button" data-focus="3d">3D図</button>
-    <button type="button" data-focus="sliders">スライダー</button>
-    <button type="button" data-focus="proj">投影・設定</button>
-    <button type="button" data-focus="matrix">行列M</button>
-    <button type="button" class="primary" id="rwd-numeric">数値入力</button>
-    <button type="button" id="rwd-out" aria-label="縮小">－</button>
-    <span id="rwd-zoom">100%</span>
-    <button type="button" id="rwd-in" aria-label="拡大">＋</button>
-    <button type="button" id="rwd-pan" aria-pressed="false" title="ONにすると指/マウスのドラッグで表示位置を移動できます（教材の操作は一時停止）">移動 OFF</button>
-  </div>
-  <div id="rwd-hint">スマホでは「3D図」「スライダー」「行列M」で大きく表示できます。「数値入力」では下半分に大きな入力欄が出て、上で図形の変化を見ながら入力できます。2本指で拡大・縮小もできます。</div>
-  <div id="rwd-viewport"><div id="rwd-sizer"><div id="rwd-stage"><div id="CSCanvas"></div></div></div></div>
-</div>
-<div id="qm-backdrop" role="dialog" aria-modal="true" aria-label="数値・行列入力">
-  <div id="qm">
-    <h3>数値・行列入力</h3>
-    <div class="qm-sec">
-      <div class="qm-title">変換行列 M（上3行 × 4列）</div>
-      <div class="qm-grid4" id="qm-matrix"></div>
-      <div class="qm-actions">
-        <button type="button" class="qm-btn qm-secondary" id="qm-identity">単位行列にする</button>
-      </div>
-      <div class="qm-actions">
-        <button type="button" class="qm-btn qm-primary" data-apply="h">家に適用</button>
-        <button type="button" class="qm-btn qm-primary" data-apply="c">車に適用</button>
-        <button type="button" class="qm-btn qm-primary" data-apply="t">木に適用</button>
-        <button type="button" class="qm-btn qm-primary" data-apply="all">3つ全部に適用</button>
+    <div id="stage">
+      <div id="canvasRoot">
+        <div id="CSCanvas"></div>
       </div>
     </div>
-    <div class="qm-sec">
-      <div class="qm-title">視点（スライダーでそのまま動きます）</div>
-      <div class="qm-view-row"><div>TH</div><input type="range" class="qm-range" id="qm-th" min="0" max="180" step="1"><div class="qm-view-val" id="qm-th-val"></div></div>
-      <div class="qm-view-row"><div>FI</div><input type="range" class="qm-range" id="qm-fi" min="0" max="360" step="1"><div class="qm-view-val" id="qm-fi-val"></div></div>
-    </div>
-    <div class="qm-sec">
-      <div class="qm-title">物体パラメータ（回転° / X / Y / Z）</div>
-      <div class="qm-grid-obj" id="qm-obj">
-        <div></div><div style="text-align:center;font-weight:700">家</div><div style="text-align:center;font-weight:700">車</div><div style="text-align:center;font-weight:700">木</div>
+    <section class="mobile-panel" aria-label="スマホ用操作パネル">
+      <h2>変換行列 M（4×4）</h2>
+      <p class="note">数値を入れて適用ボタンを押してください。1/2 や sqrt(2) も入力できます。最下段 [0, 0, 0, 1] は固定です。</p>
+      <div class="matrix-grid">
+        <input id="m0" inputmode="decimal" value="1" aria-label="行列 1行1列">
+        <input id="m1" inputmode="decimal" value="0" aria-label="行列 1行2列">
+        <input id="m2" inputmode="decimal" value="0" aria-label="行列 1行3列">
+        <input id="m3" inputmode="decimal" value="0" aria-label="行列 1行4列">
+        <input id="m4" inputmode="decimal" value="0" aria-label="行列 2行1列">
+        <input id="m5" inputmode="decimal" value="1" aria-label="行列 2行2列">
+        <input id="m6" inputmode="decimal" value="0" aria-label="行列 2行3列">
+        <input id="m7" inputmode="decimal" value="0" aria-label="行列 2行4列">
+        <input id="m8" inputmode="decimal" value="0" aria-label="行列 3行1列">
+        <input id="m9" inputmode="decimal" value="0" aria-label="行列 3行2列">
+        <input id="m10" inputmode="decimal" value="1" aria-label="行列 3行3列">
+        <input id="m11" inputmode="decimal" value="0" aria-label="行列 3行4列">
       </div>
-    </div>
-    <div class="qm-actions">
-      <button type="button" class="qm-btn qm-secondary" id="qm-close">閉じる</button>
-    </div>
-    <div class="qm-note">数値は入力した時点で図形に反映されます（行列は「適用」ボタンで反映）。1/2 や sqrt(2) のような式も入力できます。</div>
-  </div>
-</div>
+      <div class="btn-row">
+        <button type="button" data-apply="1">家に適用</button>
+        <button type="button" data-apply="2">車に適用</button>
+        <button type="button" data-apply="3">木に適用</button>
+        <button type="button" data-apply="4">3つ全部に適用</button>
+        <button type="button" data-apply="5">単位行列にする</button>
+      </div>
+      <p id="mmsgOut" role="status"></p>
 
-    <script type="text/javascript">
-    (function () {
-      var W = 1440, H = 667;          /* original port size (coordinate system is unchanged) */
-      var app = document.getElementById('rwd-app'),
-          vp = document.getElementById('rwd-viewport'),
-          sizer = document.getElementById('rwd-sizer'),
-          stage = document.getElementById('rwd-stage'),
-          lab = document.getElementById('rwd-zoom'),
-          bPan = document.getElementById('rwd-pan');
-      /* Focus areas on the 1440x667 logical canvas. On a phone the whole
-         canvas fitted to the screen is unreadable, so each area is scaled
-         to fill the viewport instead. */
-      var AREAS = {
-        all:     { x: 0,    y: 0,   w: 1440, h: 667 },
-        '3d':    { x: 0,    y: 0,   w: 900,  h: 500 },
-        sliders: { x: 40,   y: 465, w: 860,  h: 202 },
-        proj:    { x: 875,  y: 0,   w: 300,  h: 667 },
-        matrix:  { x: 1140, y: 0,   w: 300,  h: 560 }
-      };
-      var focus = 'all', manualZoom = false;
-      var baseDPR = window.devicePixelRatio || 1;
-      var sepOk = false, ratioSent = -1, ready = false, ratioNow = baseDPR,
-          fitScale = 1, scale = 1, lastSep = null;
-      try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return ratioNow; } }); } catch (e) {}
-      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      <h2>視点</h2>
+      <div class="slider-row"><label for="thRange">TH</label>
+        <input id="thRange" type="range" min="0" max="180" step="1" value="67"><output id="thOut">67°</output></div>
+      <div class="slider-row"><label for="fiRange">FI</label>
+        <input id="fiRange" type="range" min="0" max="360" step="1" value="310"><output id="fiOut">310°</output></div>
 
-      function setSep() {
-        var pxPerUnit = 1440 / 94.1562 * scale;
-        var v = coarse ? Math.min(0.65, Math.max(0.3, 14 / pxPerUnit)) : 0.3;
-        v = Math.round(v * 100) / 100;
-        if (v === lastSep || !sepOk) return;
-        try { cdy.evokeCS('StrictSep=' + v + ';'); lastSep = v; } catch (e) {}
-      }
-      function applyScale(ns) {
-        scale = Math.min(Math.max(ns, 0.08), 4);
-        window.__rwdScale = scale;
-        stage.style.transform = 'scale(' + scale + ')';
-        sizer.style.width = Math.round(W * scale) + 'px';
-        sizer.style.height = Math.round(H * scale) + 'px';
-        lab.textContent = Math.round(scale / fitScale * 100) + '%';
-        var r = Math.min(baseDPR * scale, 4096 / W);
-        r = Math.max(r, 0.25);
-        if (Math.abs(r - ratioNow) > 0.01 || (ready && Math.abs(r - ratioSent) > 0.01)) {
-          ratioNow = r; if (ready) ratioSent = r;
-          if (ready) window.dispatchEvent(new Event('resize'));
-        }
-        setSep();
-      }
-      function markFocusButtons() {
-        var btns = document.querySelectorAll('#rwd-bar [data-focus]');
-        for (var i = 0; i < btns.length; i++)
-          btns[i].classList.toggle('focus-on', btns[i].getAttribute('data-focus') === focus);
-      }
-      function layout(keepScroll) {
-        var aw = vp.clientWidth, ah = vp.clientHeight;
-        if (!aw || !ah) return;
-        fitScale = Math.min(aw / W, ah / H);
-        if (!(fitScale > 0)) fitScale = 1;
-        if (manualZoom && keepScroll) { applyScale(scale); return; }
-        var a = AREAS[focus] || AREAS.all;
-        var ns = Math.min(aw / a.w, ah / a.h);
-        sizer.style.marginTop = '0px';
-        applyScale(ns);
-        var cx = (a.x + a.w / 2) * scale, cy = (a.y + a.h / 2) * scale;
-        if (W * scale <= aw) vp.scrollLeft = 0;
-        else vp.scrollLeft = Math.max(0, sizer.offsetLeft + cx - aw / 2);
-        if (H * scale <= ah) {
-          /* centre the focused area in the leftover vertical space */
-          var mt = Math.min(Math.max(ah / 2 - cy, 0), ah - H * scale);
-          sizer.style.marginTop = mt + 'px';
-          vp.scrollTop = 0;
-        } else {
-          vp.scrollTop = Math.max(0, sizer.offsetTop + cy - ah / 2);
-        }
-        markFocusButtons();
-      }
-      function setFocus(name) {
-        focus = AREAS[name] ? name : 'all';
-        manualZoom = false;
-        layout(false);
-      }
-      function zoom(f, ax, ay) {
-        var old = scale;
-        var ns = Math.min(Math.max(old * f, fitScale * 0.8), 4);
-        if (Math.abs(ns - old) < 0.0001) return;
-        var rx = ax == null ? vp.clientWidth / 2 : ax,
-            ry = ay == null ? vp.clientHeight / 2 : ay;
-        var px = (vp.scrollLeft + rx - sizer.offsetLeft) / old,
-            py = (vp.scrollTop + ry - sizer.offsetTop) / old;
-        manualZoom = true;
-        applyScale(ns);
-        vp.scrollLeft = px * scale + sizer.offsetLeft - rx;
-        vp.scrollTop = py * scale + sizer.offsetTop - ry;
-      }
-      var hint = document.getElementById('rwd-hint');
-      if (hint) hint.addEventListener('click', function () { hint.style.display = 'none'; layout(manualZoom); });
-      var fbtns = document.querySelectorAll('#rwd-bar [data-focus]');
-      for (var i = 0; i < fbtns.length; i++) {
-        fbtns[i].addEventListener('click', (function (b) {
-          return function () { setFocus(b.getAttribute('data-focus')); };
-        })(fbtns[i]));
-      }
-      document.getElementById('rwd-in').addEventListener('click', function () { zoom(1.3); });
-      document.getElementById('rwd-out').addEventListener('click', function () { zoom(1 / 1.3); });
-      bPan.addEventListener('click', function () {
-        var on = !app.classList.contains('pan');
-        app.classList.toggle('pan', on);
-        bPan.setAttribute('aria-pressed', on ? 'true' : 'false');
-        bPan.textContent = on ? '移動 ON' : '移動 OFF';
-      });
-      (function () {
-        var d = null;
-        vp.addEventListener('mousedown', function (e) { if (app.classList.contains('pan')) d = [e.clientX, e.clientY, vp.scrollLeft, vp.scrollTop]; });
-        window.addEventListener('mousemove', function (e) { if (d) { vp.scrollLeft = d[2] - (e.clientX - d[0]); vp.scrollTop = d[3] - (e.clientY - d[1]); } });
-        window.addEventListener('mouseup', function () { d = null; });
-      })();
-      vp.addEventListener('wheel', function (e) {
-        if (!(e.ctrlKey || e.metaKey)) return;
-        e.preventDefault();
-        var r = vp.getBoundingClientRect();
-        zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top);
-      }, { passive: false });
-      /* two-finger pinch zooms; one finger stays with the material */
-      (function () {
-        var pinch = null;
-        function dist(t) {
-          var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
-          return Math.sqrt(dx * dx + dy * dy);
-        }
-        vp.addEventListener('touchstart', function (e) {
-          if (e.touches.length === 2) {
-            pinch = dist(e.touches);
-            e.preventDefault(); e.stopPropagation();
-          }
-        }, { capture: true, passive: false });
-        vp.addEventListener('touchmove', function (e) {
-          if (pinch && e.touches.length === 2) {
-            var d = dist(e.touches);
-            var r = vp.getBoundingClientRect();
-            var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
-            var my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
-            if (d > 0 && pinch > 0) zoom(d / pinch, mx, my);
-            pinch = d;
-            e.preventDefault(); e.stopPropagation();
-          }
-        }, { capture: true, passive: false });
-        function end(e) { if (e.touches.length < 2) pinch = null; }
-        vp.addEventListener('touchend', end, { capture: true });
-        vp.addEventListener('touchcancel', end, { capture: true });
-      })();
+      <h2>家・車・木の配置</h2>
+      <p class="note">回転（度）と X・Y・Z を入力すると、その場で図形に反映されます。</p>
+      <div class="obj-grid">
+        <div></div><div class="head">回転</div><div class="head">X</div><div class="head">Y</div><div class="head">Z</div>
+        <div>家</div><input id="h0" type="number" step="any" value="30"><input id="h1" type="number" step="any" value="-4"><input id="h2" type="number" step="any" value="5"><input id="h3" type="number" step="any" value="0">
+        <div>車</div><input id="c0" type="number" step="any" value="-45"><input id="c1" type="number" step="any" value="-4"><input id="c2" type="number" step="any" value="-4.5"><input id="c3" type="number" step="any" value="0">
+        <div>木</div><input id="t0" type="number" step="any" value="45"><input id="t1" type="number" step="any" value="4"><input id="t2" type="number" step="any" value="5"><input id="t3" type="number" step="any" value="0">
+      </div>
+    </section>
 
-      /* ---- large numeric input panel (matrix + object parameters) ---- */
-      var backdrop = document.getElementById('qm-backdrop');
-      var OBJ_DEFAULTS = { 50:'30',51:'-4',52:'5',53:'0',54:'-45',55:'-4',56:'-4.5',57:'0',58:'45',59:'4',60:'5',61:'0' };
-      function getText(name, fallback) {
-        try {
-          var res = cdy.evokeCS(name + '.currenttext');
-          if (res !== undefined && res !== null && String(res) !== '') return String(res);
-        } catch (e) {}
-        return fallback;
-      }
-      function setText(name, val) {
-        try {
-          var safe = String(val).replace(/["\\;\n\r]/g, '');
-          cdy.evokeCS(name + '.currenttext="' + safe + '";');
-        } catch (e) {}
-      }
-      function makeInput(id, value) {
-        var inp = document.createElement('input');
-        inp.type = 'text'; inp.className = 'qm-input'; inp.id = 'qm-t-' + id;
-        inp.value = value;
-        inp.setAttribute('inputmode', 'text');
-        inp.setAttribute('autocomplete', 'off');
-        inp.setAttribute('autocorrect', 'off');
-        inp.setAttribute('autocapitalize', 'off');
-        inp.setAttribute('aria-label', 'Text' + id);
-        inp.addEventListener('input', function () {
-          setText('Text' + id, inp.value);
-          try { cdy.evokeCS('repaint();'); } catch (e) {}
-        });
-        return inp;
-      }
-      function getNum(expr, fallback) {
-        try {
-          var res = cdy.evokeCS(expr);
-          var v = parseFloat(res);
-          if (isFinite(v)) return v;
-        } catch (e) {}
-        return fallback;
-      }
-      function initViewpoint() {
-        var th = document.getElementById('qm-th'), fi = document.getElementById('qm-fi');
-        var thv = document.getElementById('qm-th-val'), fiv = document.getElementById('qm-fi-val');
-        th.value = Math.round(Math.min(Math.max((getNum('TH.x', -0.65) + 5) * 20, 0), 180));
-        fi.value = Math.round(Math.min(Math.max((getNum('FI.x', 0.79) + 5) * 40, 0), 360));
-        thv.textContent = th.value + '°'; fiv.textContent = fi.value + '°';
-        th.oninput = function () {
-          thv.textContent = th.value + '°';
-          try { cdy.evokeCS('TH.xy=[-5+' + th.value + '/20,TH.y]; repaint();'); } catch (e) {}
-        };
-        fi.oninput = function () {
-          fiv.textContent = fi.value + '°';
-          try { cdy.evokeCS('FI.xy=[-5+' + fi.value + '/40,FI.y]; repaint();'); } catch (e) {}
-        };
-      }
-      function openPanel() {
-        var mg = document.getElementById('qm-matrix');
-        mg.innerHTML = '';
-        for (var id = 62; id <= 73; id++) {
-          var def = (id === 62 || id === 67 || id === 72) ? '1' : '0';
-          mg.appendChild(makeInput(id, getText('Text' + id, def)));
+<script type="text/javascript">
+(function () {
+  var BASE_W = 1440, BASE_H = 667;
+  var stage = document.getElementById('stage');
+  var canvasRoot = document.getElementById('canvasRoot');
+  function fitStage() {
+    var scale = Math.min(1, document.documentElement.clientWidth / BASE_W);
+    stage.style.width = (BASE_W * scale) + 'px';
+    stage.style.height = (BASE_H * scale) + 'px';
+    canvasRoot.style.transform = 'scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', fitStage);
+  fitStage();
+
+  function evoke(code) {
+    if (window.cdy && typeof cdy.evokeCS === 'function') cdy.evokeCS(code);
+  }
+  function cleanExpr(v) {
+    v = String(v).trim();
+    return /^[0-9.+\-*\/%() sqrtpi]*$/i.test(v) && v !== '' ? v : null;
+  }
+  function showMsg() {
+    setTimeout(function () {
+      try {
+        if (window.cdy && typeof cdy.evalcs === 'function') {
+          var m = cdy.evalcs('mmsg');
+          var text = (typeof m === 'string') ? m : (m && typeof m.value === 'string' ? m.value : '');
+          if (text) document.getElementById('mmsgOut').textContent = text;
         }
-        var og = document.getElementById('qm-obj');
-        while (og.children.length > 4) og.removeChild(og.lastChild);
-        var rows = [
-          { label: '回転°', ids: [50, 54, 58] },
-          { label: 'X', ids: [51, 55, 59] },
-          { label: 'Y', ids: [52, 56, 60] },
-          { label: 'Z', ids: [53, 57, 61] }
-        ];
-        rows.forEach(function (r, ri) {
-          var lbl = document.createElement('div');
-          lbl.textContent = r.label; lbl.style.fontWeight = '600';
-          og.appendChild(lbl);
-          r.ids.forEach(function (id) {
-            var cell = document.createElement('div');
-            var num = makeInput(id, getText('Text' + id, OBJ_DEFAULTS[id] || '0'));
-            var range = document.createElement('input');
-            range.type = 'range'; range.className = 'qm-range';
-            if (ri === 0) { range.min = -180; range.max = 180; range.step = 1; }
-            else { range.min = -10; range.max = 10; range.step = 0.1; }
-            var v = parseFloat(num.value);
-            if (isFinite(v)) range.value = Math.min(Math.max(v, range.min), range.max);
-            range.setAttribute('aria-label', r.label + 'スライダー');
-            range.addEventListener('input', function () {
-              num.value = range.value;
-              setText('Text' + id, range.value);
-              try { cdy.evokeCS('repaint();'); } catch (e) {}
-            });
-            num.addEventListener('input', function () {
-              var nv = parseFloat(num.value);
-              if (isFinite(nv)) range.value = Math.min(Math.max(nv, range.min), range.max);
-            });
-            cell.appendChild(num); cell.appendChild(range);
-            og.appendChild(cell);
-          });
-        });
-        initViewpoint();
-        document.body.classList.add('panel-open');
-        backdrop.classList.add('open');
-        setFocus('3d');
-      }
-      function closePanel() {
-        backdrop.classList.remove('open');
-        document.body.classList.remove('panel-open');
-        layout(manualZoom);
-      }
-      function applyMatrix(target) {
-        for (var id = 62; id <= 73; id++) {
-          var el = document.getElementById('qm-t-' + id);
-          if (el) setText('Text' + id, el.value);
-        }
-        var assign = '';
-        if (target === 'h' || target === 'all') assign += 'h11=a11;h12=a12;h13=a13;h14=a14;h21=a21;h22=a22;h23=a23;h24=a24;h31=a31;h32=a32;h33=a33;h34=a34;';
-        if (target === 'c' || target === 'all') assign += 'c11=a11;c12=a12;c13=a13;c14=a14;c21=a21;c22=a22;c23=a23;c24=a24;c31=a31;c32=a32;c33=a33;c34=a34;';
-        if (target === 't' || target === 'all') assign += 't11=a11;t12=a12;t13=a13;t14=a14;t21=a21;t22=a22;t23=a23;t24=a24;t31=a31;t32=a32;t33=a33;t34=a34;';
-        var label = target === 'h' ? '家' : target === 'c' ? '車' : target === 't' ? '木' : '家・車・木';
-        try {
-          cdy.evokeCS(
-            'a11=parse(Textedit(62,"1")); a12=parse(Textedit(63,"0")); a13=parse(Textedit(64,"0")); a14=parse(Textedit(65,"0"));' +
-            'a21=parse(Textedit(66,"0")); a22=parse(Textedit(67,"1")); a23=parse(Textedit(68,"0")); a24=parse(Textedit(69,"0"));' +
-            'a31=parse(Textedit(70,"0")); a32=parse(Textedit(71,"0")); a33=parse(Textedit(72,"1")); a34=parse(Textedit(73,"0"));' +
-            'mdet=a11*(a22*a33-a23*a32)-a12*(a21*a33-a23*a31)+a13*(a21*a32-a22*a31);' +
-            'if(isreal(mdet) & abs(mdet)>=0.000001,' + assign +
-            '  mmsg="' + label + 'に行列を適用しました（行列式 "+Sprintf(mdet,3)+"）"; mmsgok=1;' +
-            ', mmsg="行列式が0または不正な値です"; mmsgok=0;);' +
-            'repaint();'
-          );
-        } catch (e) {}
-      }
-      document.getElementById('rwd-numeric').addEventListener('click', openPanel);
-      document.getElementById('qm-close').addEventListener('click', closePanel);
-      var abtns = document.querySelectorAll('#qm [data-apply]');
-      for (var ai = 0; ai < abtns.length; ai++) {
-        abtns[ai].addEventListener('click', (function (b) {
-          return function () { applyMatrix(b.getAttribute('data-apply')); };
-        })(abtns[ai]));
-      }
-      document.getElementById('qm-identity').addEventListener('click', function () {
-        var d = ['1','0','0','0','0','1','0','0','0','0','1','0'];
+      } catch (e) { /* メッセージ取得に失敗しても操作自体は有効 */ }
+    }, 120);
+  }
+  // 行列M: 入力欄 Text62〜Text73 へ反映してから MatApply
+  document.querySelectorAll('[data-apply]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-apply');
+      if (k === '5') {
         for (var i = 0; i < 12; i++) {
-          var el = document.getElementById('qm-t-' + (62 + i));
-          if (el) { el.value = d[i]; setText('Text' + (62 + i), d[i]); }
+          document.getElementById('m' + i).value = (i === 0 || i === 5 || i === 10) ? '1' : '0';
         }
-        try { cdy.evokeCS('repaint();'); } catch (e) {}
-      });
-      backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closePanel(); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closePanel();
-      });
-
-      /* make CindyJS EditableText fields easier to tap/type on phones */
-      (function () {
-        var canvasDiv = document.getElementById('CSCanvas');
-        if (!canvasDiv || !window.MutationObserver) return;
-        var observer = new MutationObserver(function () {
-          var inputs = canvasDiv.querySelectorAll('input');
-          for (var i = 0; i < inputs.length; i++) {
-            var inp = inputs[i];
-            if (!inp.dataset.mobileReady) {
-              inp.dataset.mobileReady = '1';
-              inp.setAttribute('inputmode', 'text');
-              inp.setAttribute('autocomplete', 'off');
-              inp.setAttribute('autocorrect', 'off');
-              inp.setAttribute('autocapitalize', 'off');
-            }
+        evoke('MatApply(5);');
+      } else {
+        var code = '';
+        for (var j = 0; j < 12; j++) {
+          var v = cleanExpr(document.getElementById('m' + j).value);
+          if (v === null) {
+            document.getElementById('mmsgOut').textContent = '数値でない欄があります: ' + (Math.floor(j / 4) + 1) + '行' + (j % 4 + 1) + '列';
+            return;
           }
-        });
-        observer.observe(canvasDiv, { childList: true, subtree: true });
-      })();
-
-      var t = null;
-      function later() { clearTimeout(t); t = setTimeout(function () { layout(manualZoom); }, 60); }
-      window.addEventListener('resize', later);
-      window.addEventListener('orientationchange', function () { setTimeout(function () { layout(false); }, 200); });
-      if (window.ResizeObserver) new ResizeObserver(later).observe(vp);
-      /* phones start on the 3D view at a readable size, not the whole canvas */
-      if (Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth < 820) focus = '3d';
-      layout(false);
-      var tries = 0, iv = setInterval(function () {
-        if ((!window.__rwdCtxAt || Date.now() - window.__rwdCtxAt < 800) && ++tries <= 100) return;
-        sepOk = true; lastSep = null; setSep();
-        if (lastSep !== null || ++tries > 50) {
-          clearInterval(iv);
-          setTimeout(function () { ready = true; ratioSent = -1; layout(manualZoom); }, 500);
+          code += 'Subsedit(' + (62 + j) + ',"' + v + '");';
         }
-      }, 200);
-    })();
-    </script>
+        evoke(code + 'MatApply(' + k + ');');
+      }
+      showMsg();
+    });
+  });
+  // 視点 TH/FI: スライダー点の x 座標へ反映（TH: 角度/20-5, FI: 角度/40-5）
+  var th = document.getElementById('thRange'), fi = document.getElementById('fiRange');
+  th.addEventListener('input', function () {
+    document.getElementById('thOut').textContent = th.value + '°';
+    evoke('TH.xy=[-5+' + th.value + '/20,TH.y];');
+  });
+  fi.addEventListener('input', function () {
+    document.getElementById('fiOut').textContent = fi.value + '°';
+    evoke('FI.xy=[-5+' + fi.value + '/40,FI.y];');
+  });
+  // 物体パラメータ: Text50〜Text61 へ反映（既存の描画処理がスライダーへ同期する）
+  ['h', 'c', 't'].forEach(function (key, oi) {
+    for (var j = 0; j < 4; j++) {
+      (function (id, textNo) {
+        document.getElementById(id).addEventListener('input', function (ev) {
+          var v = cleanExpr(ev.target.value);
+          if (v !== null) evoke('Subsedit(' + textNo + ',"' + v + '");');
+        });
+      })(key + j, 50 + oi * 4 + j);
+    }
+  });
+})();
+</script>
 </body>
 </html>
